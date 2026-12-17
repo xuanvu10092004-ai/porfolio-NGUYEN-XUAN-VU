@@ -85,7 +85,11 @@ function createStrapTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-function paintCardFront(canvas: HTMLCanvasElement, portraitImg: HTMLImageElement | null) {
+function paintCardFront(
+  canvas: HTMLCanvasElement,
+  portraitImg: HTMLImageElement | null,
+  lang: Language
+) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
@@ -193,11 +197,15 @@ function paintCardFront(canvas: HTMLCanvasElement, portraitImg: HTMLImageElement
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#0B241E';
   ctx.font = '800 70px "Be Vietnam Pro", sans-serif';
-  ctx.fillText('NGUYỄN XUÂN VŨ', 66, 1022);
+  ctx.fillText(PROFILE_INFO.cardName[lang], 66, 1022);
 
   ctx.fillStyle = '#066553';
   ctx.font = '700 40px "Be Vietnam Pro", sans-serif';
-  ctx.fillText('AI & Web Application Developer', 66, 1086);
+  ctx.fillText(
+    lang === 'vi' ? 'AI & Web Application Developer' : 'AI & Web Application Developer',
+    66,
+    1086
+  );
 
   ctx.fillStyle = '#059669';
   ctx.beginPath();
@@ -206,7 +214,7 @@ function paintCardFront(canvas: HTMLCanvasElement, portraitImg: HTMLImageElement
 
   ctx.fillStyle = '#173A32';
   ctx.font = '700 29px "JetBrains Mono", monospace';
-  ctx.fillText('RAG · LLM · CV · FULL-STACK WEB', 108, 1154);
+  ctx.fillText('AI ENGINEERING · RAG · PGVECTOR', 108, 1154);
 
   ctx.strokeStyle = 'rgba(8, 127, 104, 0.3)';
   ctx.lineWidth = 3.5;
@@ -377,16 +385,39 @@ function createRibbonGeometry(): THREE.BufferGeometry {
    ============================================================================ */
 
 interface BandProps {
+  lang: Language;
   onFirstInteract: () => void;
   portraitUrl: string;
 }
 
-function Band({ onFirstInteract, portraitUrl }: BandProps) {
+function createFrontTextureFromCanvas(
+  portraitImg: HTMLImageElement | null,
+  lang: Language
+): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1440;
+  paintCardFront(c, portraitImg, lang);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+function Band({ lang, onFirstInteract, portraitUrl }: BandProps) {
   const fixedRef = useRef<RapierRigidBody>(null);
   const j1Ref = useRef<RapierRigidBody>(null);
   const j2Ref = useRef<RapierRigidBody>(null);
   const j3Ref = useRef<RapierRigidBody>(null);
   const cardRef = useRef<RapierRigidBody>(null);
+
+  const portraitImgRef = useRef<HTMLImageElement | null>(null);
+  const langRef = useRef<Language>(lang);
+  langRef.current = lang;
 
   // All positions in ONE unified world coordinate space (no offset group mismatch)
   const lerpedJ1 = useRef(new THREE.Vector3(0.08, 3.35, 0));
@@ -422,24 +453,21 @@ function Band({ onFirstInteract, portraitUrl }: BandProps) {
   const strapTexture = useMemo(() => createStrapTexture(), []);
   const backTexture = useMemo(() => createCardBackTexture(), []);
 
-  const frontCanvas = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 1440;
-    paintCardFront(c, null);
-    return c;
-  }, []);
+  const [frontTexture, setFrontTexture] = useState<THREE.CanvasTexture>(() =>
+    createFrontTextureFromCanvas(null, lang)
+  );
+  const activeFrontTexRef = useRef<THREE.CanvasTexture>(frontTexture);
 
-  const frontTexture = useMemo(() => {
-    const t = new THREE.CanvasTexture(frontCanvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.needsUpdate = true;
-    return t;
-  }, [frontCanvas]);
+  const swapFrontTexture = (nextTexture: THREE.CanvasTexture) => {
+    const prev = activeFrontTexRef.current;
+    activeFrontTexRef.current = nextTexture;
+    setFrontTexture(nextTexture);
+    if (prev && prev !== nextTexture) {
+      prev.dispose();
+    }
+  };
 
+  // Load portrait & fonts once, then paint crisp texture
   useEffect(() => {
     let active = true;
 
@@ -456,23 +484,33 @@ function Band({ onFirstInteract, portraitUrl }: BandProps) {
 
     Promise.all([imgPromise, fontPromise]).then(([img]) => {
       if (!active) return;
-      paintCardFront(frontCanvas, img);
-      frontTexture.needsUpdate = true;
+      portraitImgRef.current = img;
+      swapFrontTexture(createFrontTextureFromCanvas(img, langRef.current));
     });
 
     return () => {
       active = false;
     };
-  }, [portraitUrl, frontCanvas, frontTexture]);
+  }, [portraitUrl]);
+
+  // Redraw and dispose old CanvasTexture smoothly whenever VIE <-> ENG toggles (zero physics reset!)
+  const isFirstLangRender = useRef(true);
+  useEffect(() => {
+    if (isFirstLangRender.current) {
+      isFirstLangRender.current = false;
+      return;
+    }
+    swapFrontTexture(createFrontTextureFromCanvas(portraitImgRef.current, lang));
+  }, [lang]);
 
   useEffect(() => {
     return () => {
       ribbonGeometry.dispose();
       strapTexture.dispose();
       backTexture.dispose();
-      frontTexture.dispose();
+      activeFrontTexRef.current.dispose();
     };
-  }, [ribbonGeometry, strapTexture, backTexture, frontTexture]);
+  }, [ribbonGeometry, strapTexture, backTexture]);
 
   useEffect(() => {
     if (hovered) {
@@ -728,7 +766,7 @@ function Band({ onFirstInteract, portraitUrl }: BandProps) {
    2D Fallback Card (Non-WebGL / Error Boundary)
    ============================================================================ */
 
-function FallbackCard2D() {
+function FallbackCard2D({ lang }: { lang: Language }) {
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center py-6">
       <div className="h-16 w-7 rounded-t-sm bg-gradient-to-b from-brand-800 to-brand-600 shadow-sm" />
@@ -748,13 +786,13 @@ function FallbackCard2D() {
         <div className="mb-3.5 aspect-[4/4.3] w-full overflow-hidden rounded-xl border border-brand-600/20 bg-[#E7EFEA]">
           <img
             src={PROFILE_INFO.portraitPath}
-            alt={PROFILE_INFO.name}
+            alt={PROFILE_INFO.name[lang]}
             className="h-full w-full object-cover object-[50%_15%]"
           />
         </div>
 
-        <p className="text-base font-extrabold text-[#173A32]">NGUYỄN XUÂN VŨ</p>
-        <p className="text-xs font-semibold text-brand-700">AI &amp; Web Application Developer</p>
+        <p className="text-base font-extrabold text-[#173A32]">{PROFILE_INFO.cardName[lang]}</p>
+        <p className="text-xs font-semibold text-brand-700">{PROFILE_INFO.role}</p>
 
         <div className="mt-3 flex items-center justify-between border-t border-brand-600/15 pt-2.5 font-mono text-[10px] text-[#60736C]">
           <span>ID // VUXN-AI-2026</span>
@@ -773,7 +811,10 @@ interface BoundaryState {
   hasError: boolean;
 }
 
-class LanyardErrorBoundary extends Component<{ children: React.ReactNode }, BoundaryState> {
+class LanyardErrorBoundary extends Component<
+  { lang: Language; children: React.ReactNode },
+  BoundaryState
+> {
   state: BoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): BoundaryState {
@@ -782,7 +823,7 @@ class LanyardErrorBoundary extends Component<{ children: React.ReactNode }, Boun
 
   render() {
     if (this.state.hasError) {
-      return <FallbackCard2D />;
+      return <FallbackCard2D lang={this.props.lang} />;
     }
     return this.props.children;
   }
@@ -820,7 +861,7 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
   if (!webglSupported) {
     return (
       <div className="relative h-[440px] w-full sm:h-[520px] lg:h-[600px]">
-        <FallbackCard2D />
+        <FallbackCard2D lang={lang} />
       </div>
     );
   }
@@ -833,10 +874,10 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
       aria-label={
         lang === 'vi'
           ? 'Thẻ định danh 3D tương tác của Nguyễn Xuân Vũ'
-          : 'Interactive 3D ID Lanyard of Nguyen Xuan Vu'
+          : 'Interactive 3D ID Lanyard of NGUYEN XUAN VU'
       }
     >
-      <LanyardErrorBoundary>
+      <LanyardErrorBoundary lang={lang}>
         <Canvas
           camera={{ position: [0, 0.25, 10.2], fov: 25 }}
           dpr={[1, 1.5]}
@@ -861,6 +902,7 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
           {/* timeStep="vary" syncs physics 1:1 to 60Hz/120Hz/144Hz monitors with zero beat jitter */}
           <Physics paused={!sceneReady} gravity={[0, -24, 0]} timeStep="vary">
             <Band
+              lang={lang}
               onFirstInteract={() => setHasInteracted(true)}
               portraitUrl={PROFILE_INFO.portraitPath}
             />

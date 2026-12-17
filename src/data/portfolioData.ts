@@ -11,6 +11,18 @@ export interface NavItem {
   code: string;
 }
 
+export interface ExperienceItem {
+  id: string;
+  role: LocalizedText;
+  company: LocalizedText;
+  duration: LocalizedText;
+  highlights: {
+    vi: string[];
+    en: string[];
+  };
+  tags: string[];
+}
+
 export interface ServiceItem {
   id: string;
   title: LocalizedText;
@@ -27,7 +39,7 @@ export interface WorkflowStep {
 export interface SkillGroup {
   id: string;
   title: LocalizedText;
-  icon: 'cpu' | 'database' | 'layout' | 'boxes';
+  icon: 'cpu' | 'database' | 'layout';
   skills: string[];
 }
 
@@ -55,7 +67,7 @@ export interface ProjectItem {
 export interface ContactChannel {
   id: string;
   label: LocalizedText;
-  displayValue: string;
+  displayValue: LocalizedText;
   href: string;
   copyValue?: string;
   copyLabel?: LocalizedText;
@@ -66,8 +78,19 @@ export interface ContactChannel {
 
 export const PROFILE_INFO = {
   brand: 'VUXN.AI',
-  name: 'Nguyễn Xuân Vũ',
+  name: {
+    vi: 'Nguyễn Xuân Vũ',
+    en: 'NGUYEN XUAN VU'
+  },
+  cardName: {
+    vi: 'NGUYỄN XUÂN VŨ',
+    en: 'NGUYEN XUAN VU'
+  },
   role: 'AI & Web Application Developer',
+  pageTitle: {
+    vi: 'Nguyễn Xuân Vũ | VUXN.AI — AI & Web Application Developer',
+    en: 'NGUYEN XUAN VU | VUXN.AI — AI & Web Application Developer'
+  },
   portraitPath: '/images/profile.jpg',
   location: 'Nha Trang · Remote'
 };
@@ -119,7 +142,7 @@ export const UI_COPY = {
     },
     mainP1: {
       vi: 'Mình là Nguyễn Xuân Vũ, xây dựng nền tảng chuyên sâu về Trí tuệ Nhân tạo tại Đại học Thái Bình Dương và mở rộng trực tiếp sang thiết kế, lập trình ứng dụng Web.',
-      en: 'I am Nguyen Xuan Vu, building my Artificial Intelligence foundation at Pacific University while designing and engineering complete web applications.'
+      en: 'I am NGUYEN XUAN VU, building my Artificial Intelligence foundation at Pacific University while designing and engineering complete web applications.'
     },
     mainP2: {
       vi: 'Thay vì chỉ dừng ở mô hình thử nghiệm, mình tập trung tích hợp Chatbot RAG/SQL và Computer Vision vào giao diện trực quan, tốc độ nhanh và dễ sử dụng trong công việc hằng ngày.',
@@ -133,14 +156,14 @@ export const UI_COPY = {
       vi: 'Giao diện tinh gọn, phản hồi mượt và tối ưu hiển thị trên mọi thiết bị.',
       en: 'Minimalist UI, responsive layouts, and smooth performance on every screen.'
     },
-    productTag: { vi: 'Tư duy sản phẩm', en: 'Product Mindset' },
-    productTitle: {
-      vi: 'Chủ động trọn quy trình kỹ thuật',
-      en: 'End-to-End Technical Delivery'
+    careerTag: { vi: 'Định hướng nghề nghiệp', en: 'Career Focus' },
+    careerTitle: {
+      vi: 'AI Engineering · Generative AI & RAG',
+      en: 'AI Engineering · Generative AI & RAG'
     },
-    productDesc: {
-      vi: 'Thực hiện liền mạch từ xử lý dữ liệu, thiết kế kiến trúc AI và Backend API, hoàn thiện giao diện Frontend cho đến đóng gói triển khai ổn định với Docker và Vercel.',
-      en: 'Handling the full lifecycle from data preparation, AI & Backend API architecture, and polished Frontend UI to containerized deployment on Docker and Vercel.'
+    careerDesc: {
+      vi: 'Mong muốn phát triển chuyên sâu trong lĩnh vực AI Engineering, đặc biệt là AI Application Development, Generative AI và RAG. Có kinh nghiệm thực hành xây dựng chatbot, tích hợp mô hình AI và xử lý dữ liệu; sẵn sàng tham gia các dự án thực tế để nâng cao kỹ năng lập trình và phát triển giải pháp AI phục vụ doanh nghiệp.',
+      en: 'Focused on growing in AI Engineering, specifically AI Application Development, Generative AI, and RAG. Hands-on experience building chatbots, integrating LLM APIs, and processing structured/unstructured data; eager to contribute to real-world projects and deliver practical AI solutions for businesses.'
     },
     styleTag: { vi: 'Dấu ấn & Phong cách', en: 'Credentials & Craft' },
     certTitle: {
@@ -156,8 +179,19 @@ export const UI_COPY = {
       en: 'Prioritizing clean design, readable code, fluid UX, and modular architectures that stay easy to maintain and scale.'
     }
   },
+  experience: {
+    eyebrow: { vi: '02. Kinh nghiệm làm việc', en: '02. Experience' },
+    title: {
+      vi: 'Hành trình trải nghiệm dự án thực tế',
+      en: 'Hands-On Industry Experience'
+    },
+    subtitle: {
+      vi: 'Những cột mốc làm việc trực tiếp trong môi trường dự án thực tế từ kiểm thử nội dung đến phát triển ứng dụng AI full-stack cho doanh nghiệp.',
+      en: 'Key milestones working directly inside production project teams—from quality & content operations to full-stack enterprise AI development.'
+    }
+  },
   services: {
-    eyebrow: { vi: '02. Giải pháp & Lĩnh vực', en: '02. Solutions & Focus' },
+    eyebrow: { vi: '03. Giải pháp & Lĩnh vực', en: '03. Solutions & Focus' },
     title: {
       vi: 'Lĩnh vực triển khai và giá trị mang lại',
       en: 'Core Capabilities & Practical Delivery'
@@ -170,19 +204,19 @@ export const UI_COPY = {
     workflowCount: { vi: '04 bước', en: '04 steps' }
   },
   skills: {
-    eyebrow: { vi: '03. Hệ sinh thái Kỹ năng', en: '03. Tech Ecosystem' },
+    eyebrow: { vi: '04. Hệ sinh thái Kỹ năng', en: '04. Tech Ecosystem' },
     title: {
-      vi: 'Công nghệ và công cụ sử dụng thường xuyên',
-      en: 'Technologies & Tools I Build With'
+      vi: 'Kỹ năng chuyên môn và công nghệ thực chiến',
+      en: 'Core Technical Skills & Stack'
     },
     subtitle: {
-      vi: 'Bộ công nghệ thực chiến xuyên suốt từ huấn luyện mô hình AI, xây dựng luồng RAG/SQL đến phát triển giao diện tương tác và triển khai hệ thống.',
-      en: 'A practical stack covering AI model training, RAG/SQL pipelines, interactive web interfaces, and containerized deployment.'
+      vi: 'Tập trung vào phát triển ứng dụng AI, xử lý & chuẩn hóa dữ liệu, cơ sở dữ liệu vector và lập trình Web Full-stack.',
+      en: 'Focused on AI application development, data processing & vector databases, and full-stack web software engineering.'
     },
-    countSuffix: { vi: 'công nghệ', en: 'technologies' }
+    countSuffix: { vi: 'kỹ năng', en: 'skills' }
   },
   projects: {
-    eyebrow: { vi: '04. Dự án tiêu biểu', en: '04. Selected Projects' },
+    eyebrow: { vi: '05. Dự án tiêu biểu', en: '05. Selected Projects' },
     title: {
       vi: 'Những sản phẩm đã thiết kế và phát triển',
       en: 'Products Built for Real-World Use Cases'
@@ -212,7 +246,7 @@ export const UI_COPY = {
     }
   },
   contact: {
-    eyebrow: { vi: '05. Liên hệ & Hợp tác', en: '05. Contact & Collaboration' },
+    eyebrow: { vi: '06. Liên hệ & Hợp tác', en: '06. Contact & Collaboration' },
     heading: {
       vi: 'Có ý tưởng về Website hoặc giải pháp AI? Hãy trao đổi cùng mình.',
       en: 'Have an idea for a Website or AI solution? Let’s talk.'
@@ -229,7 +263,7 @@ export const UI_COPY = {
   footer: {
     copyright: {
       vi: '© 2026 Nguyễn Xuân Vũ. Thiết kế và phát triển hướng sản phẩm.',
-      en: '© 2026 Nguyen Xuan Vu. Designed & built with product focus.'
+      en: '© 2026 NGUYEN XUAN VU. Designed & built with product focus.'
     },
     meta: {
       vi: 'AI & Web Application Developer · Nha Trang',
@@ -242,10 +276,73 @@ export const UI_COPY = {
 export const NAV_ITEMS: NavItem[] = [
   { id: 'hero', label: { vi: 'Trang chủ', en: 'Home' }, code: '00' },
   { id: 'about', label: { vi: 'Giới thiệu', en: 'About' }, code: '01' },
-  { id: 'services', label: { vi: 'Lĩnh vực', en: 'Solutions' }, code: '02' },
-  { id: 'skills', label: { vi: 'Kỹ năng', en: 'Skills' }, code: '03' },
-  { id: 'projects', label: { vi: 'Dự án', en: 'Projects' }, code: '04' },
-  { id: 'contact', label: { vi: 'Liên hệ', en: 'Contact' }, code: '05' }
+  { id: 'experience', label: { vi: 'Kinh nghiệm', en: 'Experience' }, code: '02' },
+  { id: 'services', label: { vi: 'Lĩnh vực', en: 'Solutions' }, code: '03' },
+  { id: 'skills', label: { vi: 'Kỹ năng', en: 'Skills' }, code: '04' },
+  { id: 'projects', label: { vi: 'Dự án', en: 'Projects' }, code: '05' },
+  { id: 'contact', label: { vi: 'Liên hệ', en: 'Contact' }, code: '06' }
+];
+
+/* Chronological order from oldest to newest (Gravity Global -> SweetSoft) */
+export const EXPERIENCES: ExperienceItem[] = [
+  {
+    id: 'gravity-global',
+    role: {
+      vi: 'Cộng tác viên QC & Hỗ trợ Nội dung (QC & Content Operations Support)',
+      en: 'QC & Content Operations Support'
+    },
+    company: {
+      vi: 'Gravity Global – Team QC',
+      en: 'Gravity Global – QC Team'
+    },
+    duration: {
+      vi: '10/2024 – 12/2024',
+      en: 'Oct 2024 – Dec 2024'
+    },
+    highlights: {
+      vi: [
+        'Tham gia làm việc sớm từ năm 2 đại học trong môi trường dự án thực tế tại team QC.',
+        'Thực hiện nhập liệu, cập nhật và rà soát tính chính xác của nội dung (content) theo yêu cầu từng dự án.',
+        'Chủ động hỗ trợ linh hoạt các đầu việc vận hành phát sinh trong nhóm, phối hợp cùng các thành viên để đảm bảo tiến độ bàn giao.'
+      ],
+      en: [
+        'Gained early industry experience during sophomore year working inside a professional QC team.',
+        'Managed content entry, formatting, and accuracy checks across project deliverables.',
+        'Flexibly supported cross-team operational and ad-hoc tasks, collaborating closely with team members to meet delivery schedules.'
+      ]
+    },
+    tags: ['QC', 'Content Operations', 'Data Accuracy', 'Team Collaboration']
+  },
+  {
+    id: 'sweetsoft',
+    role: {
+      vi: 'Thực tập sinh Phát triển Ứng dụng AI (AI Application Developer Intern)',
+      en: 'AI Application Developer Intern'
+    },
+    company: {
+      vi: 'SweetSoft',
+      en: 'SweetSoft'
+    },
+    duration: {
+      vi: '09/2026 – 12/2026 (3 tháng)',
+      en: 'Sep 2026 – Dec 2026 (3 months)'
+    },
+    highlights: {
+      vi: [
+        'Tham gia phát triển hệ thống Honda AI Assistant hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy.',
+        'Nghiên cứu và triển khai kiến trúc RAG kết hợp PostgreSQL + pgvector, tích hợp LLM API và tính năng Text-to-SQL.',
+        'Thu thập, xử lý, chuẩn hóa dữ liệu từ Excel; xây dựng cơ chế phân quyền Admin/Staff (RBAC) và thực hiện kiểm thử cơ sở dữ liệu, truy xuất tài liệu, kiểm soát quyền truy cập.',
+        'Tham gia phát triển Backend (Python, Flask) và Frontend (React, TypeScript), quản lý mã nguồn bằng Git/GitHub.'
+      ],
+      en: [
+        'Developed Honda AI Assistant, an AI-powered chatbot for motorcycle dealership customer, product, and inventory lookup.',
+        'Researched and implemented RAG architecture with PostgreSQL + pgvector, LLM API integration, and Text-to-SQL querying.',
+        'Collected, cleaned, and standardized Excel datasets; built Admin/Staff RBAC and conducted database, retrieval, and access-control testing.',
+        'Contributed to Backend (Python, Flask) and Frontend (React, TypeScript) development using Git/GitHub workflows.'
+      ]
+    },
+    tags: ['Python', 'Flask', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'RAG', 'Text-to-SQL', 'RBAC']
+  }
 ];
 
 export const SERVICES: ServiceItem[] = [
@@ -299,49 +396,55 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    id: 'ai-llm-cv',
-    title: { vi: 'AI, LLM & Computer Vision', en: 'AI, LLM & Computer Vision' },
+    id: 'ai-app-dev',
+    title: {
+      vi: 'Phát triển Ứng dụng AI (AI Application Development)',
+      en: 'AI Application Development'
+    },
     icon: 'cpu',
     skills: [
       'Python',
-      'PyTorch',
-      'TensorFlow/Keras',
-      'Scikit-learn',
-      'OpenCV',
-      'YOLOv8',
-      'RAG Architecture',
-      'Text-to-SQL',
+      'Flask',
+      'Large Language Models (LLM)',
       'Groq API',
-      'Ollama',
-      'Hugging Face'
+      'Retrieval-Augmented Generation (RAG)',
+      'Text-to-SQL',
+      'Chatbot Architecture'
     ]
   },
   {
-    id: 'backend-db',
-    title: { vi: 'Backend & Cơ sở dữ liệu', en: 'Backend & Databases' },
+    id: 'data-database',
+    title: {
+      vi: 'Dữ liệu & Cơ sở dữ liệu (Data & Database)',
+      en: 'Data & Database'
+    },
     icon: 'database',
-    skills: ['FastAPI', 'Flask', 'PostgreSQL', 'SQLite', 'RESTful API', 'RBAC']
+    skills: [
+      'Excel Data Processing & Standardization',
+      'SQLite',
+      'MySQL / MariaDB',
+      'PostgreSQL',
+      'pgvector (Vector Search)',
+      'SQL Querying',
+      'Data & Access Control Testing (RBAC)'
+    ]
   },
   {
-    id: 'frontend-ui',
-    title: { vi: 'Frontend & Giao diện', en: 'Frontend & UI' },
+    id: 'web-software-dev',
+    title: {
+      vi: 'Phát triển Web & Phần mềm (Web & Software Development)',
+      en: 'Web & Software Development'
+    },
     icon: 'layout',
     skills: [
+      'Python (Flask Backend)',
       'React',
       'TypeScript',
-      'Vite',
-      'Three.js',
-      'JavaScript (ES6+)',
       'HTML5',
       'CSS3',
-      'Tailwind CSS'
+      'JavaScript',
+      'Git & GitHub'
     ]
-  },
-  {
-    id: 'devops-tools',
-    title: { vi: 'DevOps & Công cụ', en: 'DevOps & Tooling' },
-    icon: 'boxes',
-    skills: ['Docker', 'Git / GitHub', 'GitHub Actions', 'Vercel', 'C#', 'C++']
   }
 ];
 
@@ -354,41 +457,41 @@ export const PROJECT_FILTERS: { id: ProjectCategoryId; label: LocalizedText }[] 
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'moto-chatbot',
+    id: 'honda-ai-assistant',
     title: {
-      vi: 'AI Chatbot Bán Hàng & Tra Cứu Xe Máy (RAG + SQL)',
-      en: 'Motorcycle Sales & Lookup AI Chatbot (RAG + SQL)'
+      vi: 'Honda AI Assistant – Hệ thống trợ lý AI đại lý xe máy',
+      en: 'Honda AI Assistant – Motorcycle Dealership AI System'
     },
     category: 'ai-chatbot',
     categoryLabel: { vi: 'AI & Chatbot', en: 'AI & Chatbot' },
     featured: true,
     summary: {
-      vi: 'Hệ thống trợ lý AI toàn diện cho showroom xe máy, kết hợp truy xuất tài liệu (RAG) và truy vấn cơ sở dữ liệu SQL. Phát triển full-stack bằng React, TypeScript, Vite, Python, PostgreSQL và Docker; tích hợp phân quyền RBAC, Citation Panel truy vết nguồn trích dẫn, lịch sử hội thoại và bảng quản trị phản hồi.',
-      en: 'End-to-end AI sales assistant for a motorcycle showroom combining document RAG and live SQL querying. Built full-stack with React, TypeScript, Vite, Python, PostgreSQL, and Docker; features RBAC, a source Citation Panel, conversation history, and an admin monitoring dashboard.'
+      vi: 'Hệ thống chatbot hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy. Ứng dụng kiến trúc RAG kết hợp PostgreSQL + pgvector, xây dựng phân quyền Admin/Staff (RBAC) và kiểm thử toàn diện cơ sở dữ liệu, truy xuất tài liệu cùng kiểm soát quyền truy cập.',
+      en: 'AI chatbot system for motorcycle dealerships supporting customer, product, and inventory lookup. Implements RAG architecture with PostgreSQL + pgvector, Admin/Staff RBAC, and thorough database, document retrieval, and access-control testing.'
     },
     problem: {
-      vi: 'Showroom xe máy cần tư vấn nhanh cho khách về thông số kỹ thuật, chính sách bảo hành, trả góp song song với tra cứu giá bán và tồn kho theo thời gian thực — trong khi dữ liệu nằm tách biệt giữa tài liệu văn bản và bảng quan hệ SQL.',
-      en: 'Motorcycle showrooms need instant answers on specs, warranties, and financing alongside live pricing and inventory lookups—data split between unstructured policy documents and relational SQL tables.'
+      vi: 'Đại lý xe máy cần tra cứu nhanh thông tin khách hàng, dòng xe, chính sách dịch vụ và tồn kho với phân tách quyền truy cập chặt chẽ giữa quản trị viên và nhân viên.',
+      en: 'Motorcycle dealerships require rapid lookup across customer records, vehicle catalog, policies, and live inventory while enforcing strict data access boundaries between Admins and Staff.'
     },
     solution: {
-      vi: 'Thiết kế hệ thống full-stack định tuyến linh hoạt giữa tìm kiếm ngữ nghĩa (RAG) và truy vấn SQL an toàn trên PostgreSQL. Giao diện React + TypeScript tích hợp Citation Panel cho phép đối chiếu trực tiếp tài liệu gốc, đi kèm phân quyền RBAC và bảng theo dõi phản hồi.',
-      en: 'Architected a full-stack hybrid router combining semantic RAG retrieval and safe PostgreSQL querying, paired with a React + TypeScript UI featuring a Citation Panel for instant source verification, RBAC permissions, and feedback analytics.'
+      vi: 'Nghiên cứu và xây dựng hệ thống trợ lý AI full-stack bằng Python (Flask) và React (TypeScript), ứng dụng kiến trúc RAG trên PostgreSQL + pgvector, kết hợp phân quyền Admin/Staff (RBAC) và quy trình kiểm thử chặt chẽ cho cơ sở dữ liệu, truy xuất tài liệu và kiểm soát truy cập.',
+      en: 'Built a full-stack dealership AI assistant with Python (Flask) and React (TypeScript), combining RAG over PostgreSQL + pgvector with Admin/Staff RBAC and comprehensive testing across database integrity, document retrieval, and access control.'
     },
     highlights: {
       vi: [
-        'Định tuyến truy vấn lai RAG + Text-to-SQL xử lý mượt cả câu hỏi chính sách lẫn tra cứu giá bán, tồn kho.',
-        'Citation Panel hiển thị trực tiếp đoạn tài liệu gốc giúp kiểm chứng độ chính xác của câu trả lời.',
-        'Phân quyền RBAC theo vai trò, lưu lịch sử hội thoại và dashboard quản trị giám sát phản hồi.',
-        'Đóng gói trọn bộ Frontend (React/Vite), Backend (Python) và PostgreSQL với Docker.'
+        'Hệ thống chatbot hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy.',
+        'Nghiên cứu và ứng dụng kiến trúc RAG kết hợp PostgreSQL + pgvector cho tìm kiếm ngữ nghĩa chính xác.',
+        'Xây dựng cơ chế phân quyền Admin/Staff (RBAC) kiểm soát phạm vi dữ liệu theo vai trò.',
+        'Thực hiện kiểm thử cơ sở dữ liệu, truy xuất tài liệu và kiểm soát quyền truy cập toàn diện.'
       ],
       en: [
-        'Hybrid RAG + Text-to-SQL routing handles both policy inquiries and live pricing/stock lookups.',
-        'Interactive Citation Panel surfaces source passages to verify response accuracy.',
-        'Role-based access control (RBAC), persistent chat history, and admin feedback monitoring.',
-        'Fully containerized stack (React/Vite, Python API, PostgreSQL) via Docker.'
+        'AI-powered chatbot enabling customer, product, and inventory lookup for motorcycle dealerships.',
+        'Researched and implemented RAG architecture backed by PostgreSQL + pgvector vector search.',
+        'Built Admin/Staff role-based access control (RBAC) to govern operational data access.',
+        'Executed thorough testing covering database queries, document retrieval, and access controls.'
       ]
     },
-    tech: ['React', 'TypeScript', 'Vite', 'Python', 'PostgreSQL', 'RAG + SQL', 'RBAC', 'Docker'],
+    tech: ['Python', 'Flask', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'RAG', 'RBAC'],
     privateNote: {
       vi: 'Hệ thống triển khai riêng — có thể liên hệ để xem demo trực tiếp.',
       en: 'Private production deployment — reach out for a live walkthrough.'
@@ -397,36 +500,36 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'enterprise-chatbot',
     title: {
-      vi: 'AI Chatbot Doanh Nghiệp',
-      en: 'Enterprise CRM & Inventory AI Chatbot'
+      vi: 'Chatbot AI doanh nghiệp',
+      en: 'Enterprise AI Chatbot'
     },
     category: 'ai-chatbot',
     categoryLabel: { vi: 'AI & Chatbot', en: 'AI & Chatbot' },
     summary: {
-      vi: 'Ứng dụng web hỗ trợ quản lý CRM và kho hàng dùng Flask, SQLite, Groq LLM (Llama 3.3), kết hợp RAG tài liệu nội bộ và truy vấn SQL bằng ngôn ngữ tự nhiên.',
-      en: 'Web application for CRM and inventory operations powered by Flask, SQLite, and Groq LLM (Llama 3.3), combining internal document RAG with natural-language SQL queries.'
+      vi: 'Xây dựng chatbot hỗ trợ tra cứu và quản lý dữ liệu doanh nghiệp. Tích hợp LLM (Groq API), kiến trúc RAG truy xuất tài liệu nội bộ và Text-to-SQL trên SQLite giúp truy vấn thông tin nhanh chóng.',
+      en: 'Enterprise chatbot supporting business data lookup and management. Integrates Groq API LLMs, internal document RAG, and natural-language Text-to-SQL over SQLite for fast information retrieval.'
     },
     problem: {
-      vi: 'Nhân sự vận hành CRM và kho hàng thường mất nhiều bước lọc thủ công khi cần tra cứu chéo khách hàng, đơn hàng, tồn kho và quy trình nội bộ.',
-      en: 'CRM and warehouse teams spend excessive time manually filtering across customer records, orders, inventory tables, and internal SOP documents.'
+      vi: 'Nhân sự vận hành doanh nghiệp mất nhiều bước lọc thủ công khi cần tra cứu chéo giữa tài liệu quy trình nội bộ và cơ sở dữ liệu nghiệp vụ.',
+      en: 'Business teams spend excessive manual effort cross-referencing internal SOP documents with structured operational database tables.'
     },
     solution: {
-      vi: 'Xây dựng ứng dụng web Flask kết nối Groq LLM (Llama 3.3), kết hợp truy xuất tài liệu nội bộ (RAG) và chuyển câu hỏi tiếng Việt tự nhiên thành truy vấn SQL trên SQLite.',
-      en: 'Built a lightweight Flask web app integrating Groq LLM (Llama 3.3) to combine semantic RAG lookups with natural-language-to-SQL execution over SQLite.'
+      vi: 'Phát triển ứng dụng web Python (Flask) tích hợp Groq API (LLM), kết hợp kiến trúc RAG truy xuất tài liệu nội bộ và Text-to-SQL kết nối SQLite để xử lý dữ liệu và phản hồi nhanh bằng ngôn ngữ tự nhiên.',
+      en: 'Developed a Python (Flask) web application integrating Groq API LLMs with internal document RAG and natural-language Text-to-SQL connected to SQLite for fast data processing and querying.'
     },
     highlights: {
       vi: [
-        'Phản hồi tốc độ cao nhờ suy luận qua Groq API với mô hình Llama 3.3.',
-        'Kết hợp tra cứu ngữ nghĩa từ tài liệu (RAG) và truy vấn dữ liệu CRM/kho hàng trực tiếp bằng SQL.',
-        'Cấu trúc Flask gọn nhẹ, dễ tùy biến bảng dữ liệu theo nhu cầu từng doanh nghiệp.'
+        'Xây dựng chatbot hỗ trợ tra cứu và quản lý dữ liệu doanh nghiệp trực quan.',
+        'Tích hợp LLM (Groq API), kiến trúc RAG truy xuất tài liệu nội bộ và Text-to-SQL bằng ngôn ngữ tự nhiên.',
+        'Kết nối cơ sở dữ liệu SQLite, xử lý dữ liệu và hỗ trợ truy vấn thông tin nhanh chóng.'
       ],
       en: [
-        'Low-latency responses powered by Groq API inference with Llama 3.3.',
-        'Unified RAG document lookup and live SQL querying for CRM & warehouse tables.',
-        'Clean Flask architecture that adapts easily to custom business schemas.'
+        'Built an intuitive chatbot for enterprise data lookup and management.',
+        'Integrated Groq API LLMs with internal document RAG and natural-language Text-to-SQL.',
+        'Connected SQLite database with streamlined data processing for fast query responses.'
       ]
     },
-    tech: ['Flask', 'SQLite', 'Groq LLM', 'Llama 3.3', 'RAG & SQL'],
+    tech: ['Python', 'Flask', 'Groq API', 'LLM', 'RAG', 'Text-to-SQL', 'SQLite'],
     githubUrl: 'https://github.com/xuanvu10092004-ai/AI-Chatbot-Doanh-Nghi-p'
   },
   {
@@ -578,7 +681,7 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
   {
     id: 'phone',
     label: { vi: 'Điện thoại', en: 'Phone' },
-    displayValue: '0918 287 215',
+    displayValue: { vi: '0918 287 215', en: '0918 287 215' },
     href: 'tel:0918287215',
     copyValue: '0918287215',
     copyLabel: { vi: 'số điện thoại', en: 'phone number' },
@@ -587,7 +690,7 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
   {
     id: 'email',
     label: { vi: 'Email', en: 'Email' },
-    displayValue: 'xuanvu10092004@gmail.com',
+    displayValue: { vi: 'xuanvu10092004@gmail.com', en: 'xuanvu10092004@gmail.com' },
     href: 'mailto:xuanvu10092004@gmail.com',
     copyValue: 'xuanvu10092004@gmail.com',
     copyLabel: { vi: 'địa chỉ email', en: 'email address' },
@@ -596,7 +699,7 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
   {
     id: 'facebook',
     label: { vi: 'Facebook', en: 'Facebook' },
-    displayValue: 'Nguyễn Xuân Vũ',
+    displayValue: { vi: 'Nguyễn Xuân Vũ', en: 'NGUYEN XUAN VU' },
     href: 'https://www.facebook.com/share/1KgDTvT3j2/?mibextid=wwXIfr',
     actionLabel: { vi: 'Mở trang', en: 'Open Profile' },
     external: true,
@@ -605,7 +708,7 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
   {
     id: 'github',
     label: { vi: 'GitHub', en: 'GitHub' },
-    displayValue: 'xuanvu10092004-ai',
+    displayValue: { vi: 'xuanvu10092004-ai', en: 'xuanvu10092004-ai' },
     href: 'https://github.com/xuanvu10092004-ai',
     actionLabel: { vi: 'Mở GitHub', en: 'Open GitHub' },
     external: true,
