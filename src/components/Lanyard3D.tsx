@@ -1,21 +1,12 @@
-import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Environment, Lightformer, RoundedBox } from '@react-three/drei';
-import {
-  BallCollider,
-  CuboidCollider,
-  Physics,
-  RigidBody,
-  useRopeJoint,
-  useSphericalJoint,
-  type RapierRigidBody
-} from '@react-three/rapier';
 import { Move } from 'lucide-react';
 import { PROFILE_INFO, UI_COPY, type Language } from '../data/portfolioData';
 
 /* ============================================================================
-   Canvas Texture Helpers (Fast GPU Upload & Razor-Sharp Text)
+   Canvas Texture Helpers (Keep existing crisp Front/Back & Bilingual Swapping)
    ============================================================================ */
 
 function drawRoundedRect(
@@ -43,7 +34,6 @@ function createStrapTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Vertical ribbon texture (runs top -> bottom along the lanyard strap)
     const grad = ctx.createLinearGradient(0, 0, 128, 0);
     grad.addColorStop(0, '#073B31');
     grad.addColorStop(0.5, '#087F68');
@@ -51,7 +41,6 @@ function createStrapTexture(): THREE.CanvasTexture {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle woven stitched edges along left & right sides
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
@@ -63,7 +52,6 @@ function createStrapTexture(): THREE.CanvasTexture {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Vertical crisp text running along the strap
     ctx.save();
     ctx.translate(64, 256);
     ctx.rotate(-Math.PI / 2);
@@ -78,7 +66,7 @@ function createStrapTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(1, 2.5);
+  texture.repeat.set(1, 3.2);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   texture.needsUpdate = true;
@@ -201,11 +189,7 @@ function paintCardFront(
 
   ctx.fillStyle = '#066553';
   ctx.font = '700 40px "Be Vietnam Pro", sans-serif';
-  ctx.fillText(
-    lang === 'vi' ? 'AI & Web Application Developer' : 'AI & Web Application Developer',
-    66,
-    1086
-  );
+  ctx.fillText(PROFILE_INFO.role, 66, 1086);
 
   ctx.fillStyle = '#059669';
   ctx.beginPath();
@@ -244,6 +228,24 @@ function paintCardFront(
   ctx.fillStyle = '#2B4C43';
   ctx.font = '700 27px "JetBrains Mono", monospace';
   ctx.fillText('ID // VUXN-AI-2026', W - 66, 1336);
+}
+
+function createFrontTextureFromCanvas(
+  portraitImg: HTMLImageElement | null,
+  lang: Language
+): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1440;
+  paintCardFront(c, portraitImg, lang);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
 }
 
 function createCardBackTexture(): THREE.CanvasTexture {
@@ -345,11 +347,16 @@ function createCardBackTexture(): THREE.CanvasTexture {
 }
 
 /* ============================================================================
-   Zero-Allocation In-Place 3D Ribbon Geometry Builder
+   Zero-Allocation QuadraticBezier 3D Fabric Ribbon Geometry
    ============================================================================ */
 
 const RIBBON_SEGMENTS = 24;
-const RIBBON_HALF_WIDTH = 0.115;
+const RIBBON_HALF_WIDTH = 0.118;
+
+// Anchor strictly ABOVE the top camera frustum (frustum top at z=0 is ~2.55)
+const ANCHOR_TOP = new THREE.Vector3(0, 4.8, 0);
+const CARD_REST_Y = -0.34;
+const CLIP_LOCAL_OFFSET = new THREE.Vector3(0, 1.61, 0);
 
 function createRibbonGeometry(): THREE.BufferGeometry {
   const vertexCount = (RIBBON_SEGMENTS + 1) * 2;
@@ -381,73 +388,63 @@ function createRibbonGeometry(): THREE.BufferGeometry {
 }
 
 /* ============================================================================
-   3D Physics Band + Card Assembly (Zero-Jitter, Zero-Allocation)
+   Pure Damped Spring-Pendulum Lanyard (100% Jitter-Free on Desktop & Mobile)
    ============================================================================ */
 
-interface BandProps {
+interface LanyardRigProps {
   lang: Language;
   onFirstInteract: () => void;
   portraitUrl: string;
 }
 
-function createFrontTextureFromCanvas(
-  portraitImg: HTMLImageElement | null,
-  lang: Language
-): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 1440;
-  paintCardFront(c, portraitImg, lang);
-
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.magFilter = THREE.LinearFilter;
-  t.needsUpdate = true;
-  return t;
-}
-
-function Band({ lang, onFirstInteract, portraitUrl }: BandProps) {
-  const fixedRef = useRef<RapierRigidBody>(null);
-  const j1Ref = useRef<RapierRigidBody>(null);
-  const j2Ref = useRef<RapierRigidBody>(null);
-  const j3Ref = useRef<RapierRigidBody>(null);
-  const cardRef = useRef<RapierRigidBody>(null);
+function LanyardRig({ lang, onFirstInteract, portraitUrl }: LanyardRigProps) {
+  const cardGroupRef = useRef<THREE.Group>(null);
+  const { camera } = useThree();
 
   const portraitImgRef = useRef<HTMLImageElement | null>(null);
   const langRef = useRef<Language>(lang);
   langRef.current = lang;
 
-  // All positions in ONE unified world coordinate space (no offset group mismatch)
-  const lerpedJ1 = useRef(new THREE.Vector3(0.08, 3.35, 0));
-  const lerpedJ2 = useRef(new THREE.Vector3(0.16, 2.5, 0));
-  const lerpedBottom = useRef(new THREE.Vector3(0.24, 1.65, 0));
+  const [hovered, setHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const tmpPos = useMemo(() => new THREE.Vector3(), []);
+  // Physics state kept purely in refs (zero React re-renders per frame)
+  const phys = useRef({
+    // Initial gentle sway on mount (1-2 calm arcs, then settles naturally to rest)
+    x: 0.42,
+    y: 0.04,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    rotX: 0,
+    rotY: -0.14,
+    rotZ: 0.07,
+    vRotX: 0,
+    vRotY: 0,
+    vRotZ: 0,
+    dragging: false,
+    grabOffsetX: 0,
+    grabOffsetY: 0
+  });
+
+  // Pre-allocated math objects (ZERO GC allocations inside useFrame)
+  const bezier = useMemo(
+    () =>
+      new THREE.QuadraticBezierCurve3(
+        ANCHOR_TOP.clone(),
+        new THREE.Vector3(0, 2.5, 0),
+        new THREE.Vector3(0, CARD_REST_Y + CLIP_LOCAL_OFFSET.y, 0)
+      ),
+    []
+  );
+  const tmpClipWorld = useMemo(() => new THREE.Vector3(), []);
+  const tmpPt = useMemo(() => new THREE.Vector3(), []);
   const tmpTan = useMemo(() => new THREE.Vector3(), []);
   const tmpSide = useMemo(() => new THREE.Vector3(), []);
   const tmpCamDir = useMemo(() => new THREE.Vector3(0, 0, 1), []);
-  const tmpTarget1 = useMemo(() => new THREE.Vector3(), []);
-  const tmpTarget2 = useMemo(() => new THREE.Vector3(), []);
-  const tmpAttach = useMemo(() => new THREE.Vector3(), []);
-  const tmpQuat = useMemo(() => new THREE.Quaternion(), []);
-  const vec = useMemo(() => new THREE.Vector3(), []);
-  const dir = useMemo(() => new THREE.Vector3(), []);
-
-  const [hovered, setHovered] = useState(false);
-  const [dragged, setDragged] = useState<THREE.Vector3 | false>(false);
-
-  const curve = useMemo(() => {
-    const c = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 4.2, 0),
-      new THREE.Vector3(0.08, 3.35, 0),
-      new THREE.Vector3(0.16, 2.5, 0),
-      new THREE.Vector3(0.24, 1.65, 0)
-    ]);
-    c.curveType = 'centripetal';
-    return c;
-  }, []);
+  const tmpRayVec = useMemo(() => new THREE.Vector3(), []);
+  const tmpRayDir = useMemo(() => new THREE.Vector3(), []);
 
   const ribbonGeometry = useMemo(() => createRibbonGeometry(), []);
   const strapTexture = useMemo(() => createStrapTexture(), []);
@@ -458,16 +455,16 @@ function Band({ lang, onFirstInteract, portraitUrl }: BandProps) {
   );
   const activeFrontTexRef = useRef<THREE.CanvasTexture>(frontTexture);
 
-  const swapFrontTexture = (nextTexture: THREE.CanvasTexture) => {
+  const swapFrontTexture = useCallback((nextTexture: THREE.CanvasTexture) => {
     const prev = activeFrontTexRef.current;
     activeFrontTexRef.current = nextTexture;
     setFrontTexture(nextTexture);
     if (prev && prev !== nextTexture) {
       prev.dispose();
     }
-  };
+  }, []);
 
-  // Load portrait & fonts once, then paint crisp texture
+  // Load portrait & fonts once, paint crisp front card
   useEffect(() => {
     let active = true;
 
@@ -491,9 +488,9 @@ function Band({ lang, onFirstInteract, portraitUrl }: BandProps) {
     return () => {
       active = false;
     };
-  }, [portraitUrl]);
+  }, [portraitUrl, swapFrontTexture]);
 
-  // Redraw and dispose old CanvasTexture smoothly whenever VIE <-> ENG toggles (zero physics reset!)
+  // Live redraw & dispose old CanvasTexture when switching VIE <-> ENG (no physics reset)
   const isFirstLangRender = useRef(true);
   useEffect(() => {
     if (isFirstLangRender.current) {
@@ -501,7 +498,7 @@ function Band({ lang, onFirstInteract, portraitUrl }: BandProps) {
       return;
     }
     swapFrontTexture(createFrontTextureFromCanvas(portraitImgRef.current, lang));
-  }, [lang]);
+  }, [lang, swapFrontTexture]);
 
   useEffect(() => {
     return () => {
@@ -512,244 +509,289 @@ function Band({ lang, onFirstInteract, portraitUrl }: BandProps) {
     };
   }, [ribbonGeometry, strapTexture, backTexture]);
 
+  // Cursor state
   useEffect(() => {
+    if (isDragging) {
+      document.body.style.cursor = 'grabbing';
+      return () => {
+        document.body.style.cursor = 'auto';
+      };
+    }
     if (hovered) {
-      document.body.style.cursor = dragged ? 'grabbing' : 'grab';
+      document.body.style.cursor = 'grab';
       return () => {
         document.body.style.cursor = 'auto';
       };
     }
     return undefined;
-  }, [hovered, dragged]);
+  }, [hovered, isDragging]);
 
-  // Joints — exact spacing matches spawn positions so there is zero initial snap/jolt
-  useRopeJoint(fixedRef, j1Ref, [[0, 0, 0], [0, 0, 0], 0.86]);
-  useRopeJoint(j1Ref, j2Ref, [[0, 0, 0], [0, 0, 0], 0.86]);
-  useRopeJoint(j2Ref, j3Ref, [[0, 0, 0], [0, 0, 0], 0.86]);
-  useSphericalJoint(j3Ref, cardRef, [[0, 0, 0], [0, 1.56, 0]]);
+  // Guarantee drag always releases on window pointerup / pointercancel (iOS/Android/Desktop safe)
+  useEffect(() => {
+    if (!isDragging) return undefined;
 
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.033);
+    const releaseDrag = () => {
+      phys.current.dragging = false;
+      setIsDragging(false);
+    };
 
-    if (dragged && cardRef.current) {
-      vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
-      dir.copy(vec).sub(state.camera.position).normalize();
-      vec.add(dir.multiplyScalar(state.camera.position.length()));
+    window.addEventListener('pointerup', releaseDrag);
+    window.addEventListener('pointercancel', releaseDrag);
+    window.addEventListener('blur', releaseDrag);
 
-      fixedRef.current?.wakeUp();
-      j1Ref.current?.wakeUp();
-      j2Ref.current?.wakeUp();
-      j3Ref.current?.wakeUp();
-      cardRef.current.wakeUp();
+    return () => {
+      window.removeEventListener('pointerup', releaseDrag);
+      window.removeEventListener('pointercancel', releaseDrag);
+      window.removeEventListener('blur', releaseDrag);
+    };
+  }, [isDragging]);
 
-      cardRef.current.setNextKinematicTranslation({
-        x: vec.x - dragged.x,
-        y: vec.y - dragged.y,
-        z: vec.z - dragged.z
-      });
-    }
-
-    if (fixedRef.current && j1Ref.current && j2Ref.current && j3Ref.current && cardRef.current) {
-      const pFixed = fixedRef.current.translation();
-      const p1 = j1Ref.current.translation();
-      const p2 = j2Ref.current.translation();
-      const pCard = cardRef.current.translation();
-      const rCard = cardRef.current.rotation();
-
-      // Compute exact world position of the card's strap fold tab (local 0, 1.60, 0)
-      tmpQuat.set(rCard.x, rCard.y, rCard.z, rCard.w);
-      tmpAttach.set(0, 1.6, 0).applyQuaternion(tmpQuat).add(tmpPos.set(pCard.x, pCard.y, pCard.z));
-
-      // Frame-rate independent exponential smoothing (never overshoots at 60/120/144Hz!)
-      const smooth = 1 - Math.exp(-22 * dt);
-      tmpTarget1.set(p1.x, p1.y, p1.z);
-      tmpTarget2.set(p2.x, p2.y, p2.z);
-
-      lerpedJ1.current.lerp(tmpTarget1, smooth);
-      lerpedJ2.current.lerp(tmpTarget2, smooth);
-      lerpedBottom.current.lerp(tmpAttach, 1 - Math.exp(-38 * dt));
-
-      // Update CatmullRom curve from top anchor -> bottom strap fold tab
-      curve.points[0].set(pFixed.x, pFixed.y, pFixed.z);
-      curve.points[1].copy(lerpedJ1.current);
-      curve.points[2].copy(lerpedJ2.current);
-      curve.points[3].copy(lerpedBottom.current);
-
-      // Update ribbon BufferGeometry IN-PLACE (zero memory allocation, zero pinch)
-      const posAttr = ribbonGeometry.getAttribute('position') as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      tmpCamDir.copy(state.camera.position).normalize();
-
-      for (let i = 0; i <= RIBBON_SEGMENTS; i++) {
-        const t = i / RIBBON_SEGMENTS;
-        curve.getPoint(t, tmpPos);
-        curve.getTangent(t, tmpTan);
-
-        // Compute flat strap width perpendicular to both tangent and camera direction
-        tmpSide.crossVectors(tmpTan, tmpCamDir);
-        if (tmpSide.lengthSq() < 0.0001) {
-          tmpSide.set(1, 0, 0);
-        } else {
-          tmpSide.normalize();
-        }
-        tmpSide.multiplyScalar(RIBBON_HALF_WIDTH);
-
-        const idx = i * 6;
-        arr[idx + 0] = tmpPos.x - tmpSide.x;
-        arr[idx + 1] = tmpPos.y - tmpSide.y;
-        arr[idx + 2] = tmpPos.z - tmpSide.z;
-        arr[idx + 3] = tmpPos.x + tmpSide.x;
-        arr[idx + 4] = tmpPos.y + tmpSide.y;
-        arr[idx + 5] = tmpPos.z + tmpSide.z;
-      }
-      posAttr.needsUpdate = true;
-
-      // Smoothly return card to face forward without waking sleeping solver or fighting joints
-      if (!dragged && !cardRef.current.isSleeping()) {
-        const av = cardRef.current.angvel();
-        if (Math.abs(rCard.y) > 0.005 || Math.abs(av.y) > 0.005) {
-          cardRef.current.setAngvel(
-            {
-              x: av.x * (1 - 2.5 * dt),
-              y: av.y - rCard.y * 4.2 * dt,
-              z: av.z * (1 - 2.5 * dt)
-            },
-            false
-          );
-        }
-      }
-    }
-  });
+  // Project normalized pointer coordinates onto z = 0 plane
+  const projectPointerToZ0 = useCallback(
+    (ndcX: number, ndcY: number) => {
+      tmpRayVec.set(ndcX, ndcY, 0.5).unproject(camera);
+      tmpRayDir.copy(tmpRayVec).sub(camera.position).normalize();
+      const distance = -camera.position.z / tmpRayDir.z;
+      return tmpRayVec.copy(camera.position).add(tmpRayDir.multiplyScalar(distance));
+    },
+    [camera, tmpRayDir, tmpRayVec]
+  );
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    const target = e.target as HTMLElement | null;
-    if (target && typeof target.setPointerCapture === 'function') {
-      target.setPointerCapture(e.pointerId);
-    }
-    if (cardRef.current) {
-      const pos = cardRef.current.translation();
-      setDragged(new THREE.Vector3().copy(e.point).sub(new THREE.Vector3(pos.x, pos.y, pos.z)));
-    }
+    const p = phys.current;
+    const hitWorld = projectPointerToZ0(e.pointer.x, e.pointer.y);
+
+    p.dragging = true;
+    p.grabOffsetX = hitWorld.x - p.x;
+    p.grabOffsetY = hitWorld.y - (CARD_REST_Y + p.y);
+    setIsDragging(true);
     onFirstInteract();
   };
 
-  const handlePointerUp = (e: ThreeEvent<PointerEvent>) => {
-    const target = e.target as HTMLElement | null;
-    if (target && typeof target.releasePointerCapture === 'function') {
-      try {
-        target.releasePointerCapture(e.pointerId);
-      } catch {
-        /* Pointer already released */
+  useFrame((state, delta) => {
+    // Clamp delta strictly to 1/30s so tab switches or iOS scroll stalls never cause spikes
+    const dt = Math.min(delta, 1 / 30);
+    const p = phys.current;
+
+    if (p.dragging) {
+      const worldPt = projectPointerToZ0(state.pointer.x, state.pointer.y);
+
+      // Clamp drag bounds cleanly inside viewport
+      const targetX = THREE.MathUtils.clamp(worldPt.x - p.grabOffsetX, -1.55, 1.55);
+      const targetY = THREE.MathUtils.clamp(worldPt.y - p.grabOffsetY - CARD_REST_Y, -0.75, 0.85);
+      const targetZ = 0.24;
+
+      const follow = 1 - Math.exp(-18 * dt);
+      const prevX = p.x;
+      const prevY = p.y;
+
+      p.x += (targetX - p.x) * follow;
+      p.y += (targetY - p.y) * follow;
+      p.z += (targetZ - p.z) * follow;
+
+      // Capture flick velocity for natural release momentum
+      const instVx = (p.x - prevX) / Math.max(dt, 0.004);
+      const instVy = (p.y - prevY) / Math.max(dt, 0.004);
+      p.vx = THREE.MathUtils.clamp(THREE.MathUtils.lerp(p.vx, instVx, 0.45), -7, 7);
+      p.vy = THREE.MathUtils.clamp(THREE.MathUtils.lerp(p.vy, instVy, 0.45), -5, 5);
+      p.vz = 0;
+
+      // Responsive 3D tilt following drag direction to reveal clearcoat light reflection
+      const targetRotY = THREE.MathUtils.clamp(p.x * 0.45 + p.vx * 0.035, -0.72, 0.72);
+      const targetRotX = THREE.MathUtils.clamp(-p.y * 0.24 - p.vy * 0.02, -0.35, 0.35);
+      const targetRotZ = THREE.MathUtils.clamp(p.x * 0.16, -0.28, 0.28);
+
+      const rotFollow = 1 - Math.exp(-14 * dt);
+      p.rotX += (targetRotX - p.rotX) * rotFollow;
+      p.rotY += (targetRotY - p.rotY) * rotFollow;
+      p.rotZ += (targetRotZ - p.rotZ) * rotFollow;
+      p.vRotX = 0;
+      p.vRotY = 0;
+      p.vRotZ = 0;
+    } else {
+      // Damped spring-pendulum integration (2-3 smooth swings, settles cleanly to zero)
+      const stiffnessX = 36;
+      const dampingX = 4.5;
+      const stiffnessY = 48;
+      const dampingY = 6.2;
+      const stiffnessZ = 42;
+      const dampingZ = 7.0;
+
+      const ax = -stiffnessX * p.x - dampingX * p.vx;
+      const ay = -stiffnessY * p.y - dampingY * p.vy;
+      const az = -stiffnessZ * p.z - dampingZ * p.vz;
+
+      p.vx += ax * dt;
+      p.vy += ay * dt;
+      p.vz += az * dt;
+
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+
+      // Coupled natural pendulum rotation (zero jitter)
+      const desiredRotZ = THREE.MathUtils.clamp(p.x * 0.14 - p.vx * 0.018, -0.32, 0.32);
+      const desiredRotY = THREE.MathUtils.clamp(p.vx * 0.12, -0.55, 0.55);
+      const desiredRotX = THREE.MathUtils.clamp(-p.vy * 0.05, -0.25, 0.25);
+
+      const rStiff = 28;
+      const rDamp = 5.4;
+
+      p.vRotX += (rStiff * (desiredRotX - p.rotX) - rDamp * p.vRotX) * dt;
+      p.vRotY += (rStiff * (desiredRotY - p.rotY) - rDamp * p.vRotY) * dt;
+      p.vRotZ += (rStiff * (desiredRotZ - p.rotZ) - rDamp * p.vRotZ) * dt;
+
+      p.rotX += p.vRotX * dt;
+      p.rotY += p.vRotY * dt;
+      p.rotZ += p.vRotZ * dt;
+
+      // Clean rest snap below micro-epsilon so resting card is 100% calm
+      if (
+        Math.abs(p.x) < 0.0005 &&
+        Math.abs(p.vx) < 0.0005 &&
+        Math.abs(p.y) < 0.0005 &&
+        Math.abs(p.vy) < 0.0005 &&
+        Math.abs(p.rotY) < 0.0005 &&
+        Math.abs(p.vRotY) < 0.0005
+      ) {
+        p.x = 0;
+        p.y = 0;
+        p.z = 0;
+        p.vx = 0;
+        p.vy = 0;
+        p.vz = 0;
+        p.rotX = 0;
+        p.rotY = 0;
+        p.rotZ = 0;
+        p.vRotX = 0;
+        p.vRotY = 0;
+        p.vRotZ = 0;
       }
     }
-    setDragged(false);
-  };
 
-  const segmentProps = {
-    canSleep: true,
-    colliders: false as const,
-    angularDamping: 3.2,
-    linearDamping: 2.8
-  };
+    // Apply transform to 3D Card Group (includes realistic upward pendulum arc lift)
+    const cardGroup = cardGroupRef.current;
+    if (!cardGroup) return;
+
+    const pendulumArcLift = Math.min(p.x * p.x * 0.055, 0.18);
+    cardGroup.position.set(p.x, CARD_REST_Y + p.y + pendulumArcLift, p.z);
+    cardGroup.rotation.set(p.rotX, p.rotY, p.rotZ);
+    cardGroup.updateMatrixWorld();
+
+    // Compute EXACT world position of the top strap-fold clip on the card
+    tmpClipWorld.copy(CLIP_LOCAL_OFFSET);
+    cardGroup.localToWorld(tmpClipWorld);
+
+    // Update QuadraticBezierCurve3: Fixed Top Anchor -> Soft Inertia Midpoint -> Exact Clip Point
+    bezier.v0.copy(ANCHOR_TOP);
+    bezier.v1.set(
+      (ANCHOR_TOP.x + tmpClipWorld.x) * 0.42 - p.vx * 0.032,
+      (ANCHOR_TOP.y + tmpClipWorld.y) * 0.5,
+      tmpClipWorld.z * 0.42
+    );
+    bezier.v2.copy(tmpClipWorld);
+
+    // Update flat fabric ribbon vertices IN-PLACE (zero allocations, straight when idle, curved when dragged)
+    const posAttr = ribbonGeometry.getAttribute('position') as THREE.BufferAttribute;
+    const arr = posAttr.array as Float32Array;
+    tmpCamDir.copy(state.camera.position).normalize();
+
+    for (let i = 0; i <= RIBBON_SEGMENTS; i++) {
+      const t = i / RIBBON_SEGMENTS;
+      bezier.getPoint(t, tmpPt);
+      bezier.getTangent(t, tmpTan);
+
+      tmpSide.crossVectors(tmpTan, tmpCamDir);
+      if (tmpSide.lengthSq() < 0.0001) {
+        tmpSide.set(1, 0, 0);
+      } else {
+        tmpSide.normalize();
+      }
+      tmpSide.multiplyScalar(RIBBON_HALF_WIDTH);
+
+      const idx = i * 6;
+      arr[idx + 0] = tmpPt.x - tmpSide.x;
+      arr[idx + 1] = tmpPt.y - tmpSide.y;
+      arr[idx + 2] = tmpPt.z - tmpSide.z;
+      arr[idx + 3] = tmpPt.x + tmpSide.x;
+      arr[idx + 4] = tmpPt.y + tmpSide.y;
+      arr[idx + 5] = tmpPt.z + tmpSide.z;
+    }
+    posAttr.needsUpdate = true;
+  });
 
   return (
     <>
-      <RigidBody ref={fixedRef} type="fixed" position={[0, 4.2, 0]} {...segmentProps} />
-
-      {/* Sensor=true eliminates collider-vs-collider contact bouncing/jitter */}
-      <RigidBody ref={j1Ref} type="dynamic" position={[0.08, 3.35, 0]} {...segmentProps}>
-        <BallCollider args={[0.08]} sensor />
-      </RigidBody>
-
-      <RigidBody ref={j2Ref} type="dynamic" position={[0.16, 2.5, 0]} {...segmentProps}>
-        <BallCollider args={[0.08]} sensor />
-      </RigidBody>
-
-      <RigidBody ref={j3Ref} type="dynamic" position={[0.24, 1.65, 0]} {...segmentProps}>
-        <BallCollider args={[0.08]} sensor />
-      </RigidBody>
-
-      <RigidBody
-        ref={cardRef}
-        position={[0.28, 0.08, 0]}
-        type={dragged ? 'kinematicPosition' : 'dynamic'}
-        canSleep={true}
-        colliders={false}
-        angularDamping={3.4}
-        linearDamping={2.8}
+      {/* Interactive 3D ID Card + Brushed Metal Hardware */}
+      <group
+        ref={cardGroupRef}
+        position={[0.42, CARD_REST_Y + 0.04, 0]}
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        onPointerDown={handlePointerDown}
       >
-        <CuboidCollider args={[0.92, 1.3, 0.05]} sensor />
+        {/* Card Rigid Core */}
+        <RoundedBox args={[1.82, 2.56, 0.052]} radius={0.09} smoothness={3}>
+          <meshPhysicalMaterial
+            color="#E2E8F0"
+            roughness={0.34}
+            metalness={0.08}
+            clearcoat={0.5}
+            clearcoatRoughness={0.28}
+          />
+        </RoundedBox>
 
-        <group
-          onPointerOver={() => setHovered(true)}
-          onPointerOut={() => setHovered(false)}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-        >
-          {/* Card Rigid Core */}
-          <RoundedBox args={[1.82, 2.56, 0.052]} radius={0.09} smoothness={3}>
-            <meshPhysicalMaterial
-              color="#E2E8F0"
-              roughness={0.34}
-              metalness={0.08}
-              clearcoat={0.5}
-              clearcoatRoughness={0.28}
-            />
+        {/* Card Front Surface */}
+        <mesh position={[0, 0, 0.03]}>
+          <planeGeometry args={[1.76, 2.5]} />
+          <meshPhysicalMaterial
+            map={frontTexture}
+            clearcoat={0.35}
+            clearcoatRoughness={0.32}
+            roughness={0.5}
+            metalness={0.02}
+            envMapIntensity={0.35}
+          />
+        </mesh>
+
+        {/* Card Back Surface */}
+        <mesh position={[0, 0, -0.03]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[1.76, 2.5]} />
+          <meshPhysicalMaterial
+            map={backTexture}
+            clearcoat={0.45}
+            clearcoatRoughness={0.28}
+            roughness={0.45}
+            metalness={0.04}
+            envMapIntensity={0.45}
+          />
+        </mesh>
+
+        {/* Brushed Metal Clip & Swivel Ring Hardware */}
+        <group position={[0, 1.32, 0]}>
+          <RoundedBox args={[0.38, 0.22, 0.11]} radius={0.025} smoothness={2} position={[0, -0.04, 0]}>
+            <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.25} />
           </RoundedBox>
 
-          {/* Card Front Surface */}
-          <mesh position={[0, 0, 0.03]}>
-            <planeGeometry args={[1.76, 2.5]} />
-            <meshPhysicalMaterial
-              map={frontTexture}
-              clearcoat={0.35}
-              clearcoatRoughness={0.32}
-              roughness={0.5}
-              metalness={0.02}
-              envMapIntensity={0.35}
-            />
+          <mesh position={[0, 0.09, 0]}>
+            <cylinderGeometry args={[0.045, 0.055, 0.14, 16]} />
+            <meshStandardMaterial color="#94A3B8" metalness={0.88} roughness={0.22} />
           </mesh>
 
-          {/* Card Back Surface */}
-          <mesh position={[0, 0, -0.03]} rotation={[0, Math.PI, 0]}>
-            <planeGeometry args={[1.76, 2.5]} />
-            <meshPhysicalMaterial
-              map={backTexture}
-              clearcoat={0.45}
-              clearcoatRoughness={0.28}
-              roughness={0.45}
-              metalness={0.04}
-              envMapIntensity={0.45}
-            />
+          <mesh position={[0, 0.2, 0]}>
+            <torusGeometry args={[0.11, 0.024, 12, 24]} />
+            <meshStandardMaterial color="#E2E8F0" metalness={0.88} roughness={0.2} />
           </mesh>
 
-          {/* Brushed Metal Clip & Swivel Ring Hardware */}
-          <group position={[0, 1.32, 0]}>
-            <RoundedBox args={[0.38, 0.22, 0.11]} radius={0.025} smoothness={2} position={[0, -0.04, 0]}>
-              <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.25} />
-            </RoundedBox>
-
-            <mesh position={[0, 0.09, 0]}>
-              <cylinderGeometry args={[0.045, 0.055, 0.14, 16]} />
-              <meshStandardMaterial color="#94A3B8" metalness={0.88} roughness={0.22} />
-            </mesh>
-
-            <mesh position={[0, 0.2, 0]}>
-              <torusGeometry args={[0.11, 0.024, 12, 24]} />
-              <meshStandardMaterial color="#E2E8F0" metalness={0.88} roughness={0.2} />
-            </mesh>
-
-            {/* Emerald Strap Fold Tab */}
-            <RoundedBox args={[0.25, 0.15, 0.068]} radius={0.02} smoothness={2} position={[0, 0.31, 0]}>
-              <meshStandardMaterial color="#0A4F42" roughness={0.55} metalness={0.05} />
-            </RoundedBox>
-          </group>
+          {/* Emerald Strap Fold Tab */}
+          <RoundedBox args={[0.25, 0.15, 0.068]} radius={0.02} smoothness={2} position={[0, 0.31, 0]}>
+            <meshStandardMaterial color="#0A4F42" roughness={0.55} metalness={0.05} />
+          </RoundedBox>
         </group>
-      </RigidBody>
+      </group>
 
-      {/* Smooth Zero-Allocation 3D Ribbon Strap */}
+      {/* Smooth QuadraticBezier Fabric Strap (Top anchored outside viewport frustum) */}
       <mesh geometry={ribbonGeometry} frustumCulled={false}>
         <meshStandardMaterial
           map={strapTexture}
@@ -850,17 +892,43 @@ interface Lanyard3DProps {
 }
 
 export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [webglSupported, setWebglSupported] = useState(true);
   const [hasInteracted, setHasInteracted] = useState(false);
-  const [sceneReady, setSceneReady] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setWebglSupported(detectWebGLSupport());
+
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Pause WebGL render loop automatically when Hero scrolls out of viewport
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsInView(entry.isIntersecting);
+        }
+      },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   if (!webglSupported) {
     return (
-      <div className="relative h-[440px] w-full sm:h-[520px] lg:h-[600px]">
+      <div className="relative h-[440px] w-full sm:h-[520px] lg:h-[640px]">
         <FallbackCard2D lang={lang} />
       </div>
     );
@@ -868,9 +936,8 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
 
   return (
     <div
-      className={`relative h-[440px] w-full select-none transition-opacity duration-500 sm:h-[520px] lg:h-[600px] ${
-        sceneReady ? 'opacity-100' : 'opacity-0'
-      }`}
+      ref={containerRef}
+      className="relative h-[440px] w-full select-none [mask-image:linear-gradient(to_bottom,transparent_0%,black_9%,black_100%)] sm:h-[520px] lg:h-[650px] lg:[mask-image:none]"
       aria-label={
         lang === 'vi'
           ? 'Thẻ định danh 3D tương tác của Nguyễn Xuân Vũ'
@@ -879,34 +946,25 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
     >
       <LanyardErrorBoundary lang={lang}>
         <Canvas
+          frameloop={isInView ? 'always' : 'never'}
           camera={{ position: [0, 0.25, 10.2], fov: 25 }}
-          dpr={[1, 1.5]}
+          dpr={isMobile ? [1, 1.5] : [1, 2]}
           gl={{
             alpha: true,
             antialias: true,
             powerPreference: 'high-performance',
             toneMapping: THREE.NoToneMapping
           }}
-          onCreated={() => {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                setSceneReady(true);
-              });
-            });
-          }}
-          style={{ width: '100%', height: '100%', touchAction: 'none' }}
+          style={{ width: '100%', height: '100%', touchAction: 'pan-y' }}
         >
           <ambientLight intensity={0.82} />
           <directionalLight position={[3, 5, 6]} intensity={0.42} />
 
-          {/* timeStep="vary" syncs physics 1:1 to 60Hz/120Hz/144Hz monitors with zero beat jitter */}
-          <Physics paused={!sceneReady} gravity={[0, -24, 0]} timeStep="vary">
-            <Band
-              lang={lang}
-              onFirstInteract={() => setHasInteracted(true)}
-              portraitUrl={PROFILE_INFO.portraitPath}
-            />
-          </Physics>
+          <LanyardRig
+            lang={lang}
+            onFirstInteract={() => setHasInteracted(true)}
+            portraitUrl={PROFILE_INFO.portraitPath}
+          />
 
           <Environment resolution={64}>
             <Lightformer
@@ -943,7 +1001,7 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
 
       <div
         className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 transition-opacity duration-500 ${
-          hasInteracted || !sceneReady ? 'opacity-0' : 'opacity-100'
+          hasInteracted ? 'opacity-0' : 'opacity-100'
         }`}
       >
         <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/25 bg-[#122420]/90 px-3.5 py-1.5 text-xs font-medium text-[#A3B8B1] shadow-sm backdrop-blur-md">

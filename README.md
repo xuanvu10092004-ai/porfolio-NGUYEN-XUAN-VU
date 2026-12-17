@@ -3,14 +3,14 @@
 Personal Showcase & Collaboration portfolio for **Nguyễn Xuân Vũ (VUXN.AI)** — AI & Web Application Developer.
 
 ## Highlights
-- **Interactive 3D Lanyard Badge** powered by React Three Fiber, Three.js, and Rapier Physics with zero-allocation 3D ribbon rendering.
+- **Interactive 3D Lanyard Badge** powered by React Three Fiber & Three.js with damped spring-pendulum physics and a zero-allocation Bezier fabric ribbon.
 - **Bilingual Support (`VIE` / `ENG`)** with instant switching and persistent preference.
 - **Dark Emerald Minimalist UI** featuring spotlight cards, scroll progress bar, active scroll spy, staggered reveal animations, and custom 3D AI robot mascots.
 - **Interactive Project Showcase** with category filters, architecture detail modal, GitHub links, and live Vercel demos.
 
 ## Tech Stack
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons
-- **3D & Physics:** Three.js, `@react-three/fiber`, `@react-three/drei`, `@react-three/rapier`
+- **3D & Physics:** Three.js, `@react-three/fiber`, `@react-three/drei` + custom damped spring-pendulum physics
 
 ## Project Structure
 ```text

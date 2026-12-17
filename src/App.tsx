@@ -281,7 +281,7 @@ export function App() {
             ================================================================ */}
         <section
           id="hero"
-          className="relative flex min-h-[min(100svh,880px)] items-center overflow-x-clip pb-16 pt-[96px] lg:pb-20 lg:pt-[108px]"
+          className="relative flex min-h-[min(100svh,860px)] items-center overflow-x-clip pb-16 pt-[96px] lg:items-stretch lg:pb-20 lg:pt-0"
         >
           {/* Ambient Soft Emerald Glows */}
           <div
@@ -293,9 +293,9 @@ export function App() {
             className="pointer-events-none absolute -bottom-24 -left-24 h-[380px] w-[380px] rounded-full bg-brand-600/15 blur-[100px]"
           />
 
-          <div className="relative z-10 mx-auto grid w-full max-w-[1180px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
+          <div className="relative z-10 mx-auto grid w-full max-w-[1180px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-10">
             {/* Left Content Column */}
-            <div className="flex flex-col items-start lg:col-span-7">
+            <div className="flex flex-col items-start lg:col-span-7 lg:pt-[136px]">
               <div className="reveal is-visible mb-6 inline-flex items-center gap-2.5 rounded-full border border-brand-500/25 bg-[#122420] px-3.5 py-1.5 text-xs font-semibold text-[#A3B8B1] shadow-sm sm:text-[13px]">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-status-pulse absolute inline-flex h-full w-full rounded-full bg-emerald-500/60" />
