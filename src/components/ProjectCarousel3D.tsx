@@ -1,0 +1,924 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Github,
+  Lock,
+  Sparkles,
+  Star
+} from 'lucide-react';
+import {
+  PROJECT_FILTERS,
+  PROJECTS,
+  UI_COPY,
+  type Language,
+  type ProjectCategoryId,
+  type ProjectItem
+} from '../data/portfolioData';
+
+interface ProjectCarousel3DProps {
+  lang: Language;
+  isModalOpen: boolean;
+  onSelectProject: (project: ProjectItem) => void;
+}
+
+type ViewportTier = 'mobile' | 'tablet' | 'desktop';
+
+function getViewportTier(width: number): ViewportTier {
+  if (width < 768) return 'mobile';
+  if (width < 1024) return 'tablet';
+  return 'desktop';
+}
+
+function normalizeDeg(deg: number): number {
+  let d = ((deg + 180) % 360 + 360) % 360 - 180;
+  if (d === -180) d = 180;
+  return d;
+}
+
+function getShortestStepDelta(fromIdx: number, toIdx: number, count: number): number {
+  if (count <= 1) return 0;
+  let diff = ((toIdx - fromIdx) % count + count) % count;
+  if (diff > count / 2) {
+    diff -= count;
+  }
+  return diff;
+}
+
+/* ============================================================================
+   SVG Orbital Floor Ring (3D-tilted technical degree gauge, ultra-lightweight)
+   ============================================================================ */
+
+const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) => {
+  const ticks = useMemo(() => {
+    return Array.from({ length: 72 }, (_, idx) => {
+      const deg = idx * 5;
+      const isMajor = deg % 30 === 0;
+      const isMid = deg % 15 === 0 && !isMajor;
+      const rad = (deg * Math.PI) / 180;
+      const outerR = 236;
+      const innerR = isMajor ? 220 : isMid ? 226 : 230;
+      return {
+        deg,
+        isMajor,
+        x1: 250 + Math.cos(rad) * innerR,
+        y1: 250 + Math.sin(rad) * innerR,
+        x2: 250 + Math.cos(rad) * outerR,
+        y2: 250 + Math.sin(rad) * outerR
+      };
+    });
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -bottom-16 left-1/2 z-0 h-[320px] w-[320px] sm:-bottom-20 sm:h-[460px] sm:w-[460px] lg:-bottom-24 lg:h-[560px] lg:w-[560px]"
+      style={{ perspective: '1000px' }}
+    >
+      <div
+        className="orbital-floor-plane relative h-full w-full"
+        style={{
+          transform: 'translateX(-50%) rotateX(75deg)'
+        }}
+      >
+        {/* Soft Emerald Floor Aura */}
+        <div className="absolute inset-8 rounded-full bg-brand-500/20 blur-3xl" />
+
+        {/* Rotating Technical Gauge SVG */}
+        <svg
+          viewBox="0 0 500 500"
+          className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `rotate(${rotationDeg}deg)` }}
+        >
+          <defs>
+            <radialGradient id="orbital-fade" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#10B981" stopOpacity="0.16" />
+              <stop offset="65%" stopColor="#10B981" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          <circle cx="250" cy="250" r="236" fill="url(#orbital-fade)" />
+          <circle
+            cx="250"
+            cy="250"
+            r="236"
+            fill="none"
+            stroke="rgba(16, 185, 129, 0.32)"
+            strokeWidth="1.2"
+          />
+          <circle
+            cx="250"
+            cy="250"
+            r="192"
+            fill="none"
+            stroke="rgba(52, 211, 153, 0.24)"
+            strokeWidth="1"
+            strokeDasharray="6 8"
+          />
+          <circle
+            cx="250"
+            cy="250"
+            r="134"
+            fill="none"
+            stroke="rgba(16, 185, 129, 0.16)"
+            strokeWidth="1"
+          />
+
+          {/* Crosshair Axis Lines */}
+          <line x1="250" y1="30" x2="250" y2="470" stroke="rgba(16, 185, 129, 0.1)" strokeWidth="1" />
+          <line x1="30" y1="250" x2="470" y2="250" stroke="rgba(16, 185, 129, 0.1)" strokeWidth="1" />
+
+          {/* 72 Fine Degree Tick Marks */}
+          {ticks.map((t) => (
+            <line
+              key={t.deg}
+              x1={t.x1}
+              y1={t.y1}
+              x2={t.x2}
+              y2={t.y2}
+              stroke={t.isMajor ? 'rgba(52, 211, 153, 0.65)' : 'rgba(16, 185, 129, 0.28)'}
+              strokeWidth={t.isMajor ? '1.8' : '1'}
+            />
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================================
+   Main 3D Circular Project Carousel Component
+   ============================================================================ */
+
+export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
+  lang,
+  isModalOpen,
+  onSelectProject
+}) => {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  const [activeFilter, setActiveFilter] = useState<ProjectCategoryId>('all');
+  const [virtualIndex, setVirtualIndex] = useState(0);
+  const [dragAngleOffset, setDragAngleOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [viewportTier, setViewportTier] = useState<ViewportTier>(() =>
+    typeof window !== 'undefined' ? getViewportTier(window.innerWidth) : 'desktop'
+  );
+
+  // Pointer drag tracking refs (keeps drag buttery smooth & separates click vs swipe)
+  const dragRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    lastDx: 0,
+    axisLock: null as null | 'x' | 'y',
+    didDrag: false
+  });
+  const suppressNextClickRef = useRef(false);
+
+  // Category counts for pill tabs
+  const categoryCounts = useMemo(() => {
+    const map: Record<ProjectCategoryId, number> = {
+      all: PROJECTS.length,
+      'ai-chatbot': 0,
+      'cv-ml': 0,
+      web: 0
+    };
+    PROJECTS.forEach((p) => {
+      map[p.category] += 1;
+    });
+    return map;
+  }, []);
+
+  const filteredProjects = useMemo(() => {
+    if (activeFilter === 'all') return PROJECTS;
+    return PROJECTS.filter((p) => p.category === activeFilter);
+  }, [activeFilter]);
+
+  const count = filteredProjects.length;
+  const activeIndex = count > 0 ? ((virtualIndex % count) + count) % count : 0;
+
+  // Use 360° full ring when >= 4 projects on Tablet/Desktop; Coverflow Arc when <= 3 or Mobile
+  const isCoverflowMode = viewportTier === 'mobile' || count <= 3;
+
+  // Responsive geometry parameters
+  const layoutConfig = useMemo(() => {
+    if (viewportTier === 'mobile') {
+      return {
+        cardWidth: 'min(82vw, 304px)',
+        cardHeight: 420,
+        radius: 260,
+        angleStep: 36,
+        perspective: 960
+      };
+    }
+    if (viewportTier === 'tablet') {
+      return {
+        cardWidth: '320px',
+        cardHeight: 425,
+        radius: count <= 3 ? 340 : 355,
+        angleStep: count <= 3 ? 40 : 360 / Math.max(count, 1),
+        perspective: 1120
+      };
+    }
+    return {
+      cardWidth: '360px',
+      cardHeight: 435,
+      radius: count <= 3 ? 420 : 445,
+      angleStep: count <= 3 ? 42 : 360 / Math.max(count, 1),
+      perspective: 1280
+    };
+  }, [viewportTier, count]);
+
+  // Listen for viewport resize & prefers-reduced-motion
+  useEffect(() => {
+    const onResize = () => setViewportTier(getViewportTier(window.innerWidth));
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+
+    const onMotionChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    window.addEventListener('resize', onResize);
+    mq.addEventListener('change', onMotionChange);
+
+    return () => {
+      window.removeEventListener('resize', onResize);
+      mq.removeEventListener('change', onMotionChange);
+    };
+  }, []);
+
+  // Track visibility via IntersectionObserver (auto-rotate & keyboard active only when in view)
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      setIsInView(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Reset carousel smoothly to index 0 when category filter changes
+  const handleFilterChange = (filterId: ProjectCategoryId) => {
+    if (filterId === activeFilter) return;
+    setActiveFilter(filterId);
+    setVirtualIndex(0);
+    setDragAngleOffset(0);
+  };
+
+  const rotateBy = useCallback(
+    (deltaSteps: number) => {
+      if (count <= 1) return;
+      setVirtualIndex((prev) => prev + deltaSteps);
+    },
+    [count]
+  );
+
+  const rotateToRealIndex = useCallback(
+    (targetIdx: number) => {
+      if (count <= 1) return;
+      setVirtualIndex((prev) => {
+        const currentReal = ((prev % count) + count) % count;
+        const diff = getShortestStepDelta(currentReal, targetIdx, count);
+        return prev + diff;
+      });
+    },
+    [count]
+  );
+
+  // Smart Auto-rotate every 4.5s — pauses on hover, drag, modal open, out-of-view, reduced motion
+  useEffect(() => {
+    if (
+      count <= 1 ||
+      isHovered ||
+      isDragging ||
+      isModalOpen ||
+      !isInView ||
+      prefersReducedMotion
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => {
+      setVirtualIndex((prev) => prev + 1);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [count, isHovered, isDragging, isModalOpen, isInView, prefersReducedMotion]);
+
+  // Keyboard navigation (ArrowLeft / ArrowRight) when section is in view and modal closed
+  useEffect(() => {
+    if (!isInView || isModalOpen || count <= 1) return undefined;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setHasInteracted(true);
+        rotateBy(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setHasInteracted(true);
+        rotateBy(-1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isInView, isModalOpen, count, rotateBy]);
+
+  // Pointer Drag & Swipe Handlers (Mobile vertical-scroll friendly + 8px click/drag threshold)
+  const finishDrag = useCallback(() => {
+    const d = dragRef.current;
+    if (!d.active) return;
+
+    const wasHorizontalDrag = d.didDrag;
+    const finalDx = d.lastDx;
+
+    d.active = false;
+    d.pointerId = -1;
+    d.axisLock = null;
+    d.didDrag = false;
+    d.lastDx = 0;
+
+    setIsDragging(false);
+
+    if (wasHorizontalDrag && count > 1) {
+      suppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+      }, 120);
+
+      const dragDeg = finalDx * 0.24;
+      let steps = Math.round(-dragDeg / layoutConfig.angleStep);
+      if (steps === 0 && Math.abs(finalDx) > 42) {
+        steps = finalDx < 0 ? 1 : -1;
+      }
+      if (steps !== 0) {
+        setVirtualIndex((prev) => prev + steps);
+      }
+    }
+
+    setDragAngleOffset(0);
+  }, [count, layoutConfig.angleStep]);
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    // Allow direct button/link clicks without interfering
+    const targetEl = e.target as HTMLElement | null;
+    if (targetEl?.closest('a, button')) return;
+
+    const d = dragRef.current;
+    d.active = true;
+    d.pointerId = e.pointerId;
+    d.startX = e.clientX;
+    d.startY = e.clientY;
+    d.lastDx = 0;
+    d.axisLock = null;
+    d.didDrag = false;
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+
+    if (d.axisLock === null) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        d.axisLock = 'x';
+        d.didDrag = true;
+        setIsDragging(true);
+        setHasInteracted(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          /* Ignore capture error on detached pointer */
+        }
+      } else {
+        // Yield cleanly to vertical page scrolling on mobile
+        d.axisLock = 'y';
+        d.active = false;
+        return;
+      }
+    }
+
+    if (d.axisLock === 'x') {
+      d.lastDx = dx;
+      const maxOffset = layoutConfig.angleStep * 1.45;
+      const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, dx * 0.24));
+      setDragAngleOffset(clampedOffset);
+    }
+  };
+
+  const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current.pointerId === e.pointerId) {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        /* Ignore */
+      }
+      finishDrag();
+    }
+  };
+
+  // Safety net: always release drag if window loses pointer
+  useEffect(() => {
+    if (!isDragging) return undefined;
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('blur', finishDrag);
+    return () => {
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+      window.removeEventListener('blur', finishDrag);
+    };
+  }, [isDragging, finishDrag]);
+
+  const stageAngle = -virtualIndex * layoutConfig.angleStep + dragAngleOffset;
+  const continuousIndex = virtualIndex - dragAngleOffset / Math.max(layoutConfig.angleStep, 1);
+
+  return (
+    <div ref={sectionRef} className="mx-auto max-w-[1180px] px-4 sm:px-6">
+      {/* ==================================================================
+          1. Centered High-Tech Header
+          ================================================================== */}
+      <div className="reveal mx-auto mb-8 flex max-w-2xl flex-col items-center text-center sm:mb-10">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/35 bg-brand-500/10 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-wider text-brand-300 shadow-[0_0_24px_-6px_rgba(16,185,129,0.45)] backdrop-blur-md">
+          <Sparkles className="h-3.5 w-3.5 text-brand-400" />
+          <span>{UI_COPY.projects.pill3d[lang]}</span>
+        </div>
+
+        <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
+          <span className="h-px w-7 bg-brand-500/35" />
+          <span>{UI_COPY.projects.eyebrow[lang]}</span>
+          <span className="h-px w-7 bg-brand-500/35" />
+        </div>
+
+        <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#F1F5F2] sm:text-4xl">
+          {UI_COPY.projects.title[lang]}
+        </h2>
+
+        <p className="mt-3 text-sm leading-relaxed text-[#A3B8B1] sm:text-base">
+          {UI_COPY.projects.subtitle[lang]}
+        </p>
+      </div>
+
+      {/* ==================================================================
+          2. Glassmorphism Category Filter Pill Tabs
+          ================================================================== */}
+      <div className="reveal mb-6 flex justify-center sm:mb-8">
+        <div
+          role="tablist"
+          aria-label={lang === 'vi' ? 'Lọc dự án theo danh mục' : 'Filter projects by category'}
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-brand-500/25 bg-[#10201D]/80 p-1.5 shadow-lg shadow-black/25 backdrop-blur-md"
+        >
+          {PROJECT_FILTERS.map((filter) => {
+            const isActive = activeFilter === filter.id;
+            const filterCount = String(categoryCounts[filter.id]).padStart(2, '0');
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleFilterChange(filter.id)}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-300 sm:text-sm ${
+                  isActive
+                    ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
+                    : 'text-[#A3B8B1] hover:bg-brand-500/10 hover:text-[#F1F5F2]'
+                }`}
+              >
+                <span>{filter.label[lang]}</span>
+                <span
+                  className={`font-mono text-[11px] ${
+                    isActive ? 'text-brand-100' : 'text-[#769188]'
+                  }`}
+                >
+                  ({filterCount})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ==================================================================
+          3. 3D Carousel Stage + Orbital Floor Ring + Side Nav Controls
+          ================================================================== */}
+      <div
+        className="relative mx-auto overflow-x-clip py-4 sm:py-6"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        {/* Orbital Floor Ring underneath cards */}
+        <OrbitalFloorRing rotationDeg={stageAngle} />
+
+        {/* Left / Right Glass Navigation Arrows */}
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                rotateBy(-1);
+              }}
+              aria-label={UI_COPY.projects.prevAria[lang]}
+              className="absolute left-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[#122420]/80 text-[#F1F5F2] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:left-3"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                rotateBy(1);
+              }}
+              aria-label={UI_COPY.projects.nextAria[lang]}
+              className="absolute right-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[#122420]/80 text-[#F1F5F2] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:right-3"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </>
+        )}
+
+        {/* Interactive 3D Viewport */}
+        <div
+          onPointerDown={handleStagePointerDown}
+          onPointerMove={handleStagePointerMove}
+          onPointerUp={handleStagePointerUp}
+          onPointerCancel={handleStagePointerUp}
+          style={{
+            perspective: `${layoutConfig.perspective}px`,
+            height: `${layoutConfig.cardHeight + 48}px`,
+            touchAction: 'pan-y'
+          }}
+          className={`carousel-3d-stage relative z-10 flex w-full select-none items-center justify-center ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
+        >
+          {/* 3D Ring Container */}
+          <div
+            className="carousel-3d-ring relative flex items-center justify-center"
+            style={{
+              width: layoutConfig.cardWidth,
+              height: `${layoutConfig.cardHeight}px`,
+              transform: isCoverflowMode
+                ? 'translateZ(0px)'
+                : `translateZ(-${layoutConfig.radius}px) rotateY(${stageAngle}deg)`,
+              transition: isDragging
+                ? 'none'
+                : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)'
+            }}
+          >
+            {filteredProjects.map((project, idx) => {
+              const isActive = idx === activeIndex;
+              const visibleTech = project.tech.slice(0, 5);
+              const extraTechCount = Math.max(0, project.tech.length - visibleTech.length);
+
+              // Compute 3D transform, opacity, scale, brightness & z-index for each card
+              let cardTransform = '';
+              let opacity = 1;
+              let filterCss = 'none';
+              let zIndex = 30;
+              let pointerEvents: React.CSSProperties['pointerEvents'] = 'auto';
+
+              if (!isCoverflowMode) {
+                // Full 360° Circular 3D Ring
+                const cardAngle = idx * layoutConfig.angleStep;
+                const relDeg = normalizeDeg(cardAngle + stageAngle);
+                const absDeg = Math.abs(relDeg);
+
+                let scale = 1;
+                if (absDeg <= 22) {
+                  opacity = 1;
+                  scale = 1;
+                  filterCss = 'none';
+                  zIndex = 30;
+                } else if (absDeg <= 78) {
+                  opacity = 0.72;
+                  scale = 0.93;
+                  filterCss = 'brightness(0.84)';
+                  zIndex = 20;
+                } else {
+                  opacity = 0.34;
+                  scale = 0.85;
+                  filterCss = 'brightness(0.62) blur(1px)';
+                  zIndex = 10;
+                }
+
+                cardTransform = `rotateY(${cardAngle}deg) translateZ(${layoutConfig.radius}px) scale(${scale})`;
+              } else {
+                // Smooth Coverflow 3D Arc (for <= 3 filtered projects or Mobile screens)
+                let relOffset = 0;
+                if (count === 2) {
+                  const baseSlot = idx === activeIndex ? 0 : idx === 0 ? -1 : 1;
+                  relOffset = baseSlot + dragAngleOffset / Math.max(layoutConfig.angleStep, 1);
+                } else {
+                  const rawDiff = idx - continuousIndex;
+                  relOffset =
+                    (((rawDiff + count * 100 + count / 2) % count) + count) % count - count / 2;
+                }
+
+                const absOffset = Math.abs(relOffset);
+                const spreadX =
+                  viewportTier === 'mobile' ? 62 : viewportTier === 'tablet' ? 76 : 86;
+                const translateXPercent = relOffset * spreadX;
+                const translateZPx = -absOffset * (viewportTier === 'mobile' ? 110 : 145);
+                const rotateYDeg = Math.max(-44, Math.min(44, -relOffset * layoutConfig.angleStep));
+                const scale = Math.max(0.78, 1 - absOffset * 0.11);
+
+                if (absOffset <= 0.35) {
+                  opacity = 1;
+                  filterCss = 'none';
+                  zIndex = 30;
+                } else if (absOffset <= 1.35) {
+                  opacity = viewportTier === 'mobile' ? 0.62 : 0.75;
+                  filterCss = 'brightness(0.82)';
+                  zIndex = 20;
+                } else {
+                  opacity = 0;
+                  filterCss = 'brightness(0.55) blur(1px)';
+                  zIndex = 5;
+                  pointerEvents = 'none';
+                }
+
+                cardTransform = `translateX(${translateXPercent}%) translateZ(${translateZPx}px) rotateY(${rotateYDeg}deg) scale(${scale})`;
+              }
+
+              return (
+                <article
+                  key={project.id}
+                  onClick={() => {
+                    if (suppressNextClickRef.current) return;
+                    if (!isActive) {
+                      setHasInteracted(true);
+                      rotateToRealIndex(idx);
+                    }
+                  }}
+                  style={{
+                    width: layoutConfig.cardWidth,
+                    height: `${layoutConfig.cardHeight}px`,
+                    transform: cardTransform,
+                    opacity,
+                    filter: filterCss,
+                    zIndex,
+                    pointerEvents,
+                    transition: isDragging
+                      ? 'opacity 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease'
+                      : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.3s ease, box-shadow 0.3s ease'
+                  }}
+                  className={`carousel-3d-card absolute left-0 top-0 flex flex-col justify-between rounded-2xl border p-5 sm:p-6 ${
+                    isActive
+                      ? 'border-brand-400/75 bg-gradient-to-b from-[#152B26] via-[#122420] to-[#0E1D1A] shadow-[0_0_48px_-10px_rgba(16,185,129,0.42),0_20px_42px_-16px_rgba(0,0,0,0.75)]'
+                      : 'cursor-pointer border-brand-500/20 bg-[#11221E]/95 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.6)] hover:border-brand-400/45'
+                  }`}
+                >
+                  {/* Subtle Top Emerald Highlight Line on Active Card */}
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-brand-400 to-transparent transition-opacity duration-300 ${
+                      isActive ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+
+                  {/* Top Content */}
+                  <div className="flex flex-col gap-3.5">
+                    {/* Badges Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full border border-brand-500/35 bg-brand-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand-300">
+                          {project.categoryLabel[lang]}
+                        </span>
+                        {project.featured && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">
+                            <Star className="h-3 w-3 fill-current" />
+                            <span>{UI_COPY.projects.featuredBadge[lang]}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <span className="font-mono text-xs font-semibold text-[#769188]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="line-clamp-2 text-lg font-extrabold leading-snug text-[#F1F5F2] sm:text-[19px]">
+                      {project.title[lang]}
+                    </h3>
+
+                    {/* Concise 3-line Summary */}
+                    <p className="line-clamp-3 text-sm leading-[1.68] text-[#A3B8B1]">
+                      {project.summary[lang]}
+                    </p>
+
+                    {/* Monospace Tech Pills (max 5) */}
+                    <ul className="mt-1 flex flex-wrap gap-1.5">
+                      {visibleTech.map((tech) => (
+                        <li
+                          key={tech}
+                          className="rounded-md border border-brand-500/20 bg-[#0D1A17] px-2 py-1 font-mono text-[11px] font-medium text-[#CFE3DC]"
+                        >
+                          {tech}
+                        </li>
+                      ))}
+                      {extraTechCount > 0 && (
+                        <li className="rounded-md border border-brand-500/20 bg-[#0D1A17] px-2 py-1 font-mono text-[11px] font-medium text-brand-400">
+                          +{extraTechCount}
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+
+                  {/* Bottom Action Bar */}
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-brand-500/20 pt-4">
+                    <button
+                      type="button"
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (isActive) {
+                          onSelectProject(project);
+                        } else {
+                          setHasInteracted(true);
+                          rotateToRealIndex(idx);
+                        }
+                      }}
+                      className="group inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-md shadow-brand-600/25 transition-all hover:bg-brand-500 sm:text-sm"
+                    >
+                      <span>{UI_COPY.projects.viewDetails[lang]}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+
+                    {project.liveDemoUrl && (
+                      <a
+                        href={project.liveDemoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isActive) {
+                            e.preventDefault();
+                            setHasInteracted(true);
+                            rotateToRealIndex(idx);
+                          }
+                        }}
+                        title={UI_COPY.projects.liveSite[lang]}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-brand-400/35 bg-brand-500/15 px-3 py-2.5 text-xs font-semibold text-brand-200 backdrop-blur-md transition-colors hover:border-brand-300 hover:bg-brand-500/25 hover:text-white"
+                      >
+                        <span>{UI_COPY.projects.liveSite[lang]}</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+
+                    {project.githubUrl ? (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isActive) {
+                            e.preventDefault();
+                            setHasInteracted(true);
+                            rotateToRealIndex(idx);
+                          }
+                        }}
+                        title="GitHub"
+                        aria-label={`GitHub — ${project.title[lang]}`}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-brand-500/25 bg-[#0D1A17]/80 px-3 py-2.5 text-xs font-semibold text-[#D1E3DC] backdrop-blur-md transition-colors hover:border-brand-400/50 hover:text-brand-300"
+                      >
+                        {project.liveDemoUrl ? (
+                          <Github className="h-4 w-4" />
+                        ) : (
+                          <>
+                            <span>{UI_COPY.projects.github[lang]}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </>
+                        )}
+                      </a>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-xl border border-brand-500/20 bg-[#0D1A17]/80 px-2.5 py-2.5 font-mono text-[11px] font-medium text-[#8BA39B]">
+                        <Lock className="h-3 w-3 text-brand-400" />
+                        <span>{UI_COPY.projects.privateBadge[lang]}</span>
+                      </span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* ==================================================================
+          4. Bottom Controls: Hint + Monospace Counter + Pagination Dots
+          ================================================================== */}
+      <div className="mt-4 flex flex-col items-center gap-3.5 sm:mt-6">
+        <p
+          className={`font-mono text-xs text-[#8CA39B] transition-opacity duration-500 ${
+            hasInteracted ? 'opacity-50' : 'opacity-90'
+          }`}
+        >
+          {UI_COPY.projects.dragHint[lang]}
+        </p>
+
+        <div className="flex items-center gap-4">
+          {/* Mobile Compact Prev Button */}
+          {count > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                rotateBy(-1);
+              }}
+              aria-label={UI_COPY.projects.prevAria[lang]}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-500/25 bg-[#122420] text-[#D1E3DC] transition-colors hover:border-brand-400 hover:text-brand-300 sm:hidden"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+
+          {/* Monospace Counter */}
+          <span className="min-w-[66px] text-center font-mono text-xs font-bold tracking-wider text-brand-300">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+          </span>
+
+          {/* Clickable Pagination Dots */}
+          <div className="flex items-center gap-2" role="tablist" aria-label="Project pagination">
+            {filteredProjects.map((project, idx) => {
+              const isCurrent = idx === activeIndex;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`${String(idx + 1).padStart(2, '0')} — ${project.title[lang]}`}
+                  onClick={() => {
+                    setHasInteracted(true);
+                    rotateToRealIndex(idx);
+                  }}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    isCurrent
+                      ? 'w-7 bg-brand-400 shadow-[0_0_12px_rgba(52,211,153,0.65)]'
+                      : 'w-2.5 bg-brand-500/30 hover:bg-brand-400/60'
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          {/* Mobile Compact Next Button */}
+          {count > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                setHasInteracted(true);
+                rotateBy(1);
+              }}
+              aria-label={UI_COPY.projects.nextAria[lang]}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-500/25 bg-[#122420] text-[#D1E3DC] transition-colors hover:border-brand-400 hover:text-brand-300 sm:hidden"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

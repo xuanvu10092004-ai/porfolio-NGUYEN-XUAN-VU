@@ -216,22 +216,33 @@ export const UI_COPY = {
     countSuffix: { vi: 'kỹ năng', en: 'skills' }
   },
   projects: {
-    eyebrow: { vi: '05. Dự án tiêu biểu', en: '05. Selected Projects' },
+    pill3d: {
+      vi: 'TRẢI NGHIỆM 3D INTERACTIVE',
+      en: '3D INTERACTIVE SHOWCASE'
+    },
+    eyebrow: { vi: '05. Dự Án Tiêu Biểu', en: '05. Featured Projects' },
     title: {
-      vi: 'Những sản phẩm đã thiết kế và phát triển',
-      en: 'Products Built for Real-World Use Cases'
+      vi: 'Dự Án Tiêu Biểu',
+      en: 'Featured Projects'
     },
     subtitle: {
-      vi: 'Bấm vào từng dự án để xem rõ bài toán, giải pháp kỹ thuật, truy cập trang web chạy thực tế hoặc xem mã nguồn trên GitHub.',
-      en: 'Select any project to explore the problem statement, technical architecture, live web demo, or GitHub repository.'
+      vi: 'Kéo, vuốt hoặc bấm để xoay vòng tròn 3D khám phá các giải pháp AI, Chatbot và Ứng dụng Web thực tiễn.',
+      en: 'Drag, swipe, or click to rotate the 3D carousel and explore applied AI, Chatbot, and Web projects.'
     },
+    dragHint: {
+      vi: '← Kéo hoặc click để xoay 360° →',
+      en: '← Drag or click to rotate 360° →'
+    },
+    prevAria: { vi: 'Dự án trước', en: 'Previous project' },
+    nextAria: { vi: 'Dự án tiếp theo', en: 'Next project' },
+    privateBadge: { vi: 'Private / Demo', en: 'Private / Demo' },
     showingPrefix: { vi: 'Hiển thị', en: 'Showing' },
     showingSuffix: { vi: 'dự án', en: 'projects' },
-    featuredBadge: { vi: 'Dự án nổi bật', en: 'Featured Project' },
+    featuredBadge: { vi: 'Featured', en: 'Featured' },
     featuredHighlightsTitle: { vi: 'Điểm nhấn kỹ thuật', en: 'Architecture Highlights' },
     featuredFooterLeft: { vi: 'Hệ thống AI Full-stack', en: 'Full-stack AI System' },
     featuredFooterStatus: { vi: 'Sẵn sàng vận hành', en: 'Production-Ready' },
-    viewDetailsFeatured: { vi: 'Xem chi tiết kiến trúc', en: 'Inspect Architecture' },
+    viewDetailsFeatured: { vi: 'Xem chi tiết', en: 'View Details' },
     viewDetails: { vi: 'Xem chi tiết', en: 'View Details' },
     liveSite: { vi: 'Xem web', en: 'Live Site' },
     github: { vi: 'GitHub', en: 'GitHub' },

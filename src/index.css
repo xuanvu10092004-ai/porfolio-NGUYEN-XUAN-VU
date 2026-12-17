@@ -128,6 +128,28 @@
   transform: translateY(0);
 }
 
+/* 3D Circular Project Carousel Utilities */
+.carousel-3d-stage {
+  perspective: 1250px;
+  perspective-origin: 50% 48%;
+}
+
+.carousel-3d-ring {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.carousel-3d-card {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.orbital-floor-plane {
+  transform: translateX(-50%) rotateX(75deg);
+  transform-style: preserve-3d;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {

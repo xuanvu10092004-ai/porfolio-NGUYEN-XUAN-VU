@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUp,
@@ -12,7 +12,6 @@ import {
   Copy,
   Cpu,
   Database,
-  ExternalLink,
   Eye,
   Facebook,
   Github,
@@ -21,7 +20,6 @@ import {
   Layout,
   Mail,
   Phone,
-  Star,
   Terminal
 } from 'lucide-react';
 import {
@@ -29,18 +27,16 @@ import {
   EXPERIENCES,
   NAV_ITEMS,
   PROFILE_INFO,
-  PROJECT_FILTERS,
-  PROJECTS,
   SERVICES,
   SKILL_GROUPS,
   UI_COPY,
   WORKFLOW_STEPS,
   type Language,
-  type ProjectCategoryId,
   type ProjectItem
 } from './data/portfolioData';
 import { Lanyard3D } from './components/Lanyard3D';
 import { Navbar } from './components/Navbar';
+import { ProjectCarousel3D } from './components/ProjectCarousel3D';
 import { ProjectModal } from './components/ProjectModal';
 import { RobotMascot } from './components/RobotMascot';
 import { SpotlightCard } from './components/SpotlightCard';
@@ -98,8 +94,6 @@ export function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   const [projectCountDisplay, setProjectCountDisplay] = useState(6);
-
-  const [activeFilter, setActiveFilter] = useState<ProjectCategoryId>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -215,12 +209,7 @@ export function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [activeFilter]);
-
-  const filteredProjects = useMemo(() => {
-    if (activeFilter === 'all') return PROJECTS;
-    return PROJECTS.filter((p) => p.category === activeFilter);
-  }, [activeFilter]);
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -710,250 +699,14 @@ export function App() {
         </section>
 
         {/* ================================================================
-            05. PROJECTS SECTION (Filter + Featured Card + Grid + Modal)
+            05. PROJECTS SECTION (3D Circular Interactive Project Carousel)
             ================================================================ */}
-        <section id="projects" className="scroll-mt-20 py-20 lg:py-24">
-          <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
-            <div className="reveal mb-10 max-w-2xl">
-              <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
-                <span>{UI_COPY.projects.eyebrow[lang]}</span>
-                <span className="h-px w-9 bg-brand-500/30" />
-              </div>
-              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#F1F5F2] sm:text-4xl">
-                {UI_COPY.projects.title[lang]}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#A3B8B1]">
-                {UI_COPY.projects.subtitle[lang]}
-              </p>
-            </div>
-
-            {/* Filter Toolbar */}
-            <div className="reveal mb-7 flex flex-wrap items-center justify-between gap-4">
-              <div
-                role="tablist"
-                aria-label={lang === 'vi' ? 'Lọc dự án theo danh mục' : 'Filter projects by category'}
-                className="inline-flex flex-wrap gap-1.5 rounded-xl border border-brand-500/20 bg-[#10201D] p-1.5"
-              >
-                {PROJECT_FILTERS.map((filter) => {
-                  const isActive = activeFilter === filter.id;
-                  return (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveFilter(filter.id)}
-                      className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                        isActive
-                          ? 'bg-[#122420] text-brand-400 shadow-sm'
-                          : 'text-[#A3B8B1] hover:text-[#F1F5F2]'
-                      }`}
-                    >
-                      {filter.label[lang]}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <span className="text-xs font-medium text-[#A3B8B1]">
-                {UI_COPY.projects.showingPrefix[lang]} {String(filteredProjects.length).padStart(2, '0')} /{' '}
-                {String(PROJECTS.length).padStart(2, '0')} {UI_COPY.projects.showingSuffix[lang]}
-              </span>
-            </div>
-
-            {/* Projects Grid */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3" data-stagger-group>
-              {filteredProjects.map((project) => {
-                if (project.featured) {
-                  return (
-                    <SpotlightCard
-                      key={project.id}
-                      onClick={() => setSelectedProject(project)}
-                      className="reveal is-visible col-span-1 grid cursor-pointer grid-cols-1 gap-7 rounded-2xl bg-gradient-to-br from-[#122420] via-[#122420] to-brand-800/30 p-6 sm:p-8 md:col-span-2 lg:col-span-3 lg:grid-cols-12"
-                    >
-                      <div className="flex flex-col justify-between gap-5 lg:col-span-7">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">
-                              <Star className="h-3 w-3 fill-current" />
-                              {UI_COPY.projects.featuredBadge[lang]}
-                            </span>
-                            <span className="rounded-full border border-brand-500/30 bg-brand-500/15 px-2.5 py-1 text-xs font-semibold text-brand-300">
-                              {project.categoryLabel[lang]}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-4 text-xl font-extrabold leading-snug text-[#F1F5F2] sm:text-2xl">
-                            {project.title[lang]}
-                          </h3>
-
-                          <p className="mt-3 text-sm leading-[1.75] text-[#A3B8B1] sm:text-[15px]">
-                            {project.summary[lang]}
-                          </p>
-                        </div>
-
-                        <div>
-                          <ul className="flex flex-wrap gap-2">
-                            {project.tech.map((t) => (
-                              <li
-                                key={t}
-                                className="rounded-md border border-brand-500/20 bg-[#10201D] px-2.5 py-1 text-xs font-medium text-[#A3B8B1]"
-                              >
-                                {t}
-                              </li>
-                            ))}
-                          </ul>
-
-                          <div className="mt-5 border-t border-brand-500/20 pt-5">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedProject(project);
-                              }}
-                              className="group inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-500"
-                            >
-                              <span>{UI_COPY.projects.viewDetailsFeatured[lang]}</span>
-                              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Architecture Highlights Panel */}
-                      <div className="flex flex-col justify-between gap-4 rounded-xl border border-brand-500/20 bg-[#10201D]/80 p-5 lg:col-span-5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-brand-400">
-                          {UI_COPY.projects.featuredHighlightsTitle[lang]}
-                        </span>
-
-                        <ul className="space-y-3">
-                          {project.highlights[lang].slice(0, 3).map((hl) => (
-                            <li
-                              key={hl}
-                              className="flex items-start gap-2.5 text-sm leading-relaxed text-[#A3B8B1]"
-                            >
-                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
-                              <span>{hl}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="flex items-center justify-between border-t border-brand-500/20 pt-3.5 text-xs text-[#A3B8B1]">
-                          <span>{UI_COPY.projects.featuredFooterLeft[lang]}</span>
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            {UI_COPY.projects.featuredFooterStatus[lang]}
-                          </span>
-                        </div>
-                      </div>
-                    </SpotlightCard>
-                  );
-                }
-
-                return (
-                  <SpotlightCard
-                    key={project.id}
-                    onClick={() => setSelectedProject(project)}
-                    className="reveal is-visible flex cursor-pointer flex-col gap-4 rounded-2xl p-6"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-brand-500/30 bg-brand-500/15 px-2.5 py-1 text-xs font-semibold text-brand-300">
-                        {project.categoryLabel[lang]}
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg font-bold leading-snug text-[#F1F5F2]">
-                      {project.title[lang]}
-                    </h3>
-
-                    <p className="flex-grow text-sm leading-[1.7] text-[#A3B8B1]">
-                      {project.summary[lang]}
-                    </p>
-
-                    <ul className="flex flex-wrap gap-1.5">
-                      {project.tech.map((t) => (
-                        <li
-                          key={t}
-                          className="rounded-md border border-brand-500/20 bg-[#10201D] px-2.5 py-0.5 text-xs font-medium text-[#A3B8B1]"
-                        >
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* Card Footer: Detail + Side-by-Side GitHub & Live Website Links */}
-                    <div className="mt-1 flex flex-col gap-3 border-t border-brand-500/20 pt-4">
-                      {project.liveDemoUrl && project.githubUrl ? (
-                        <>
-                          <div className="grid grid-cols-2 gap-2">
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-500/25 bg-[#10201D] px-3 py-2 text-xs font-semibold text-[#D1E3DC] transition-colors hover:border-brand-400/50 hover:text-brand-300"
-                            >
-                              <Github className="h-3.5 w-3.5" />
-                              <span>{UI_COPY.projects.github[lang]}</span>
-                            </a>
-                            <a
-                              href={project.liveDemoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-500"
-                            >
-                              <span>{UI_COPY.projects.liveSite[lang]}</span>
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedProject(project);
-                            }}
-                            className="group inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-brand-400 transition-colors hover:text-brand-300"
-                          >
-                            <span>{UI_COPY.projects.viewDetails[lang]}</span>
-                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                          </button>
-                        </>
-                      ) : (
-                        <div className="flex items-center justify-between gap-3">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedProject(project);
-                            }}
-                            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-brand-400 transition-colors hover:text-brand-300"
-                          >
-                            <span>{UI_COPY.projects.viewDetails[lang]}</span>
-                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                          </button>
-
-                          {project.githubUrl && (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 rounded-lg border border-brand-500/25 bg-[#10201D] px-2.5 py-1.5 text-xs font-semibold text-[#A3B8B1] transition-colors hover:border-brand-400/50 hover:text-brand-300"
-                            >
-                              <span>{UI_COPY.projects.github[lang]}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </SpotlightCard>
-                );
-              })}
-            </div>
-          </div>
+        <section id="projects" className="scroll-mt-20 overflow-x-clip py-20 lg:py-24">
+          <ProjectCarousel3D
+            lang={lang}
+            isModalOpen={selectedProject !== null}
+            onSelectProject={setSelectedProject}
+          />
         </section>
 
         {/* ================================================================
