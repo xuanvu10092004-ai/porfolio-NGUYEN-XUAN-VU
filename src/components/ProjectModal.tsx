@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { ArrowUpRight, ExternalLink, Star, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, ExternalLink, Layers, Star, X } from 'lucide-react';
 import { UI_COPY, type Language, type ProjectItem } from '../data/portfolioData';
 
 interface ProjectModalProps {
@@ -9,6 +9,12 @@ interface ProjectModalProps {
 }
 
 export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClose }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [project?.id]);
+
   useEffect(() => {
     if (!project) return undefined;
 
@@ -40,43 +46,81 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[1200] flex items-center justify-center bg-[#0A1412]/70 p-4 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[1200] flex items-center justify-center bg-[#0A1412]/75 p-4 backdrop-blur-sm sm:p-6"
     >
-      <div className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-brand-500/25 bg-[#122420] p-6 shadow-2xl sm:p-8">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              {project.featured && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white">
-                  <Star className="h-3 w-3 fill-current" />
-                  {UI_COPY.projects.featuredBadge[lang]}
-                </span>
-              )}
-              <span className="rounded-full border border-brand-500/30 bg-brand-500/15 px-2.5 py-1 text-xs font-semibold text-brand-300">
-                {project.categoryLabel[lang]}
-              </span>
+      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-brand-500/25 bg-[#122420] p-5 shadow-2xl sm:p-7">
+        {/* Top Large Preview Image Frame */}
+        <div className="relative mb-5 aspect-[16/9] max-h-[320px] w-full overflow-hidden rounded-2xl border border-brand-500/25 bg-[#0A1412]">
+          {!imgFailed ? (
+            <img
+              src={project.image}
+              alt={project.title[lang]}
+              draggable={false}
+              onError={() => setImgFailed(true)}
+              className="no-user-drag h-full w-full object-cover object-top"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0F2923] via-[#122420] to-[#0A1412] p-6 text-center">
+              <Layers className="h-9 w-9 text-brand-400/70" />
+              <span className="font-mono text-xs text-brand-300/80">{project.categoryLabel[lang]}</span>
             </div>
-            <h3
-              id="project-modal-title"
-              className="mt-3 text-xl font-extrabold leading-snug text-[#F1F5F2] sm:text-2xl"
-            >
-              {project.title[lang]}
-            </h3>
+          )}
+
+          {/* Subtle Bottom Vignette & Caption Bar */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0A1412]/90 via-[#0A1412]/35 to-transparent"
+          />
+
+          {/* Floating Badges on Top Left */}
+          <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+            {project.featured && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-600/95 px-2.5 py-1 text-xs font-semibold text-white shadow-md backdrop-blur-md">
+                <Star className="h-3 w-3 fill-current" />
+                {UI_COPY.projects.featuredBadge[lang]}
+              </span>
+            )}
+            <span className="rounded-full border border-brand-400/35 bg-[#0A1412]/75 px-2.5 py-1 text-xs font-semibold text-brand-300 backdrop-blur-md">
+              {project.categoryLabel[lang]}
+            </span>
           </div>
 
+          {/* Close Button Overlay Top Right */}
           <button
             type="button"
             onClick={onClose}
             aria-label={modalCopy.closeAria[lang]}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-brand-500/25 bg-[#10201D] text-[#A3B8B1] transition-colors hover:border-brand-400/50 hover:text-brand-400"
+            className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-brand-500/30 bg-[#0A1412]/80 text-[#F1F5F2] backdrop-blur-md transition-colors hover:border-brand-400 hover:bg-brand-600 hover:text-white"
           >
             <X className="h-[18px] w-[18px]" />
           </button>
+
+          {/* Subtle Caption Bottom Left */}
+          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+            <span className="truncate font-mono text-[11px] font-medium text-[#D1E3DC]/90">
+              {lang === 'vi' ? 'Giao diện sản phẩm' : 'Interface Preview'} · {project.categoryLabel[lang]}
+            </span>
+            {project.liveDemoUrl && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Live
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Title */}
+        <div>
+          <h3
+            id="project-modal-title"
+            className="text-xl font-extrabold leading-snug text-[#F1F5F2] sm:text-2xl"
+          >
+            {project.title[lang]}
+          </h3>
         </div>
 
         {/* Body */}
-        <div className="mt-6 space-y-5">
+        <div className="mt-5 space-y-5">
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-brand-400">
               {modalCopy.problemHeading[lang]}
@@ -114,7 +158,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
               {project.tech.map((t) => (
                 <li
                   key={t}
-                  className="rounded-md border border-brand-500/25 bg-[#10201D] px-2.5 py-1 text-xs font-medium text-[#A3B8B1]"
+                  className="rounded-md border border-brand-500/25 bg-[#10201D] px-2.5 py-1 font-mono text-xs font-medium text-[#A3B8B1]"
                 >
                   {t}
                 </li>

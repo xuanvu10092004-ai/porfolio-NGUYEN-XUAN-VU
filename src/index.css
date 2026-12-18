@@ -150,6 +150,12 @@
   transform-style: preserve-3d;
 }
 
+.no-user-drag {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -50,6 +50,7 @@ export interface ProjectItem {
   title: LocalizedText;
   category: Exclude<ProjectCategoryId, 'all'>;
   categoryLabel: LocalizedText;
+  image: string;
   featured?: boolean;
   summary: LocalizedText;
   problem: LocalizedText;
@@ -475,6 +476,7 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: 'ai-chatbot',
     categoryLabel: { vi: 'AI & Chatbot', en: 'AI & Chatbot' },
+    image: '/images/projects/honda-ai.png',
     featured: true,
     summary: {
       vi: 'Hệ thống chatbot hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy. Ứng dụng kiến trúc RAG kết hợp PostgreSQL + pgvector, xây dựng phân quyền Admin/Staff (RBAC) và kiểm thử toàn diện cơ sở dữ liệu, truy xuất tài liệu cùng kiểm soát quyền truy cập.',
@@ -516,6 +518,7 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: 'ai-chatbot',
     categoryLabel: { vi: 'AI & Chatbot', en: 'AI & Chatbot' },
+    image: '/images/projects/enterprise-chatbot.png',
     summary: {
       vi: 'Xây dựng chatbot hỗ trợ tra cứu và quản lý dữ liệu doanh nghiệp. Tích hợp LLM (Groq API), kiến trúc RAG truy xuất tài liệu nội bộ và Text-to-SQL trên SQLite giúp truy vấn thông tin nhanh chóng.',
       en: 'Enterprise chatbot supporting business data lookup and management. Integrates Groq API LLMs, internal document RAG, and natural-language Text-to-SQL over SQLite for fast information retrieval.'
@@ -551,6 +554,7 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: 'cv-ml',
     categoryLabel: { vi: 'Computer Vision & ML', en: 'Computer Vision & ML' },
+    image: '/images/projects/traffic-sign.png',
     summary: {
       vi: 'Mô hình thị giác máy tính nhận diện 52 loại biển báo giao thông đường bộ Việt Nam sử dụng YOLOv8-Large và Python.',
       en: 'Computer vision detection model classifying 52 Vietnamese road traffic sign categories using YOLOv8-Large and Python.'
@@ -586,6 +590,7 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: 'cv-ml',
     categoryLabel: { vi: 'Computer Vision & ML', en: 'Computer Vision & ML' },
+    image: '/images/projects/disease-risk.png',
     summary: {
       vi: 'Hệ thống Machine Learning phân tích dữ liệu y tế và dự đoán rủi ro ung thư vú nhằm hỗ trợ sàng lọc sớm.',
       en: 'Machine learning pipeline analyzing clinical diagnostic features to assess breast cancer risk and support early screening.'
@@ -622,6 +627,7 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: 'web',
     categoryLabel: { vi: 'Web Development', en: 'Web Development' },
+    image: '/images/projects/mam-website.png',
     summary: {
       vi: 'Website giới thiệu thương hiệu và danh mục sản phẩm mắm truyền thống trực quan, gọn gàng, tối ưu trải nghiệm xem và đặt hàng nhanh trên điện thoại.',
       en: 'Clean brand showcase and product catalog website for traditional fish sauce, optimized for intuitive mobile browsing and quick ordering.'
@@ -658,6 +664,7 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: 'web',
     categoryLabel: { vi: 'Web Development', en: 'Web Development' },
+    image: '/images/projects/bds-website.png',
     summary: {
       vi: 'Landing page giới thiệu dự án bất động sản, trình bày rõ thông tin mặt bằng, tiện ích và hỗ trợ khách hàng liên hệ tư vấn thuận tiện.',
       en: 'Real estate project landing page presenting floor plans, amenities, project highlights, and direct consultation inquiries.'
