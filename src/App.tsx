@@ -35,11 +35,13 @@ import {
   type ProjectItem
 } from './data/portfolioData';
 import { Lanyard3D } from './components/Lanyard3D';
+import { Knowledge3D } from './components/Knowledge3D';
 import { Navbar } from './components/Navbar';
 import { ProjectCarousel3D } from './components/ProjectCarousel3D';
 import { ProjectModal } from './components/ProjectModal';
 import { RobotMascot } from './components/RobotMascot';
 import { SpotlightCard } from './components/SpotlightCard';
+import { useTheme } from './useTheme';
 
 function getServiceIcon(icon: 'bot' | 'globe' | 'eye') {
   switch (icon) {
@@ -77,6 +79,7 @@ function getContactIcon(icon: 'phone' | 'mail' | 'facebook' | 'github') {
 }
 
 export function App() {
+  const { theme, toggleTheme } = useTheme();
   const [lang, setLang] = useState<Language>(() => {
     try {
       const saved = localStorage.getItem('vuxn-lang');
@@ -252,7 +255,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen text-[#F1F5F2]">
+    <div className="theme-transition min-h-screen text-[var(--text-primary)]">
       <Navbar
         lang={lang}
         onChangeLang={setLang}
@@ -262,6 +265,8 @@ export function App() {
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <main>
@@ -272,50 +277,50 @@ export function App() {
           id="hero"
           className="relative flex min-h-[min(100svh,860px)] items-center overflow-x-clip pb-16 pt-[96px] lg:items-stretch lg:pb-20 lg:pt-0"
         >
-          {/* Ambient Soft Emerald Glows */}
+          {/* Soft warm and indigo ambient glows */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-28 h-[460px] w-[460px] rounded-full bg-brand-500/20 blur-[100px]"
+            className="pointer-events-none absolute -right-24 -top-28 h-[460px] w-[460px] rounded-full bg-amber-200/35 blur-[100px] dark:bg-brand-500/15"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-24 h-[380px] w-[380px] rounded-full bg-brand-600/15 blur-[100px]"
+            className="pointer-events-none absolute -bottom-24 -left-24 h-[380px] w-[380px] rounded-full bg-rose-200/35 blur-[100px] dark:bg-rose-300/10"
           />
 
           <div className="relative z-10 mx-auto grid w-full max-w-[1180px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-10">
             {/* Left Content Column */}
             <div className="flex flex-col items-start lg:col-span-7 lg:pt-[136px]">
-              <div className="reveal is-visible mb-6 inline-flex items-center gap-2.5 rounded-full border border-brand-500/25 bg-[#122420] px-3.5 py-1.5 text-xs font-semibold text-[#A3B8B1] shadow-sm sm:text-[13px]">
+              <div className="reveal is-visible mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--status-border)] bg-[var(--status-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--status-text)] shadow-sm sm:text-[13px]">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-status-pulse absolute inline-flex h-full w-full rounded-full bg-emerald-500/60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="animate-status-pulse absolute inline-flex h-full w-full rounded-full bg-[var(--status-dot)] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--status-dot)]" />
                 </span>
                 <span>{UI_COPY.hero.status[lang]}</span>
               </div>
 
-              <h1 className="reveal is-visible text-4xl font-extrabold leading-[1.15] text-[#F1F5F2] sm:text-5xl lg:text-[3.65rem]">
+              <h1 className="reveal is-visible font-display text-4xl font-bold leading-[1.15] text-[var(--text-primary)] sm:text-5xl lg:text-[3.65rem]">
                 {PROFILE_INFO.name[lang]}
               </h1>
 
-              <p className="reveal is-visible mt-3 text-lg font-bold text-brand-400 sm:text-2xl">
+              <p className="hero-role-gradient reveal is-visible mt-3 bg-clip-text text-lg font-bold text-transparent sm:text-2xl">
                 {PROFILE_INFO.role}
               </p>
 
-              <p className="reveal is-visible mt-5 max-w-[560px] text-[15px] leading-[1.75] text-[#A3B8B1] sm:text-[16.5px]">
+              <p className="reveal is-visible mt-5 max-w-[560px] text-[15px] leading-[1.75] text-[var(--text-secondary)] sm:text-[16.5px]">
                 {UI_COPY.hero.description[lang]}
               </p>
 
               <div className="reveal is-visible mt-8 flex w-full flex-wrap gap-3 sm:w-auto">
                 <a
                   href="#projects"
-                  className="group inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-600/20 transition-all hover:-translate-y-0.5 hover:bg-brand-500 hover:shadow-lg hover:shadow-brand-500/25 sm:flex-initial"
+                  className="group inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-500 to-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(67,56,202,0.45)] transition-all hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-700 hover:shadow-lg sm:flex-initial"
                 >
                   <span>{UI_COPY.hero.ctaPrimary[lang]}</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </a>
                 <a
                   href="#contact"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-brand-500/25 bg-[#122420] px-5 py-3 text-sm font-semibold text-[#F1F5F2] shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-400/50 hover:bg-brand-500/15 hover:text-brand-300 sm:flex-initial"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-brand-500/25 bg-[var(--bg-surface)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-400/50 hover:bg-brand-500/15 hover:text-brand-300 sm:flex-initial"
                 >
                   <span>{UI_COPY.hero.ctaSecondary[lang]}</span>
                 </a>
@@ -324,25 +329,25 @@ export function App() {
               {/* 3 Quick Metrics */}
               <div
                 aria-label={lang === 'vi' ? 'Chỉ số nổi bật' : 'Key highlights'}
-                className="reveal is-visible mt-10 grid w-full max-w-[580px] grid-cols-1 gap-4 border-t border-brand-500/20 pt-6 sm:grid-cols-[auto_auto_1fr] sm:gap-7"
+                className="reveal is-visible mt-8 grid w-full max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-3"
               >
-                <div className="flex items-baseline justify-between border-b border-dashed border-brand-500/20 pb-2.5 sm:flex-col sm:border-none sm:pb-0">
-                  <span className="font-mono text-lg font-bold text-[#F1F5F2]">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--surface-shadow)] backdrop-blur-md sm:flex-col sm:items-start">
+                  <span className="font-mono text-lg font-bold text-brand-600">
                     {String(projectCountDisplay).padStart(2, '0')}+
                   </span>
-                  <span className="text-xs text-[#A3B8B1]">{UI_COPY.hero.metrics.projectsLabel[lang]}</span>
+                  <span className="text-xs text-[var(--text-secondary)]">{UI_COPY.hero.metrics.projectsLabel[lang]}</span>
                 </div>
 
-                <div className="flex items-baseline justify-between border-b border-dashed border-brand-500/20 pb-2.5 sm:flex-col sm:border-none sm:pb-0">
-                  <span className="text-lg font-bold text-[#F1F5F2]">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--surface-shadow)] backdrop-blur-md sm:flex-col sm:items-start">
+                  <span className="text-lg font-bold text-[var(--accent-secondary)]">
                     {UI_COPY.hero.metrics.solutionsValue[lang]}
                   </span>
-                  <span className="text-xs text-[#A3B8B1]">{UI_COPY.hero.metrics.solutionsLabel[lang]}</span>
+                  <span className="text-xs text-[var(--text-secondary)]">{UI_COPY.hero.metrics.solutionsLabel[lang]}</span>
                 </div>
 
-                <div className="flex items-baseline justify-between sm:flex-col">
-                  <span className="text-lg font-bold text-[#F1F5F2]">{PROFILE_INFO.location}</span>
-                  <span className="text-xs text-[#A3B8B1]">{UI_COPY.hero.metrics.locationLabel[lang]}</span>
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--surface-shadow)] backdrop-blur-md sm:flex-col sm:items-start">
+                  <span className="text-lg font-bold text-[var(--text-primary)]">{PROFILE_INFO.location}</span>
+                  <span className="text-xs text-[var(--text-secondary)]">{UI_COPY.hero.metrics.locationLabel[lang]}</span>
                 </div>
               </div>
             </div>
@@ -365,10 +370,10 @@ export function App() {
                   <span>{UI_COPY.about.eyebrow[lang]}</span>
                   <span className="h-px w-9 bg-brand-500/30" />
                 </div>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#F1F5F2] sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
                   {UI_COPY.about.title[lang]}
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#A3B8B1]">
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
                   {UI_COPY.about.subtitle[lang]}
                 </p>
               </div>
@@ -392,25 +397,25 @@ export function App() {
                     {UI_COPY.about.mainTag[lang]}
                   </span>
 
-                  <h3 className="mt-4 text-xl font-bold leading-snug text-[#F1F5F2] sm:text-2xl">
+                  <h3 className="mt-4 text-xl font-bold leading-snug text-[var(--text-primary)] sm:text-2xl">
                     {UI_COPY.about.mainTitle[lang]}
                   </h3>
 
-                  <p className="mt-4 text-[15px] leading-[1.75] text-[#A3B8B1]">
+                  <p className="mt-4 text-[15px] leading-[1.75] text-[var(--text-secondary)]">
                     {UI_COPY.about.mainP1[lang]}
                   </p>
 
-                  <p className="mt-3 text-[15px] leading-[1.75] text-[#A3B8B1]">
+                  <p className="mt-3 text-[15px] leading-[1.75] text-[var(--text-secondary)]">
                     {UI_COPY.about.mainP2[lang]}
                   </p>
                 </div>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 border-t border-brand-500/20 pt-5 sm:grid-cols-2">
-                  <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[#A3B8B1]">
+                  <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                     <span>{UI_COPY.about.highlight1[lang]}</span>
                   </div>
-                  <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[#A3B8B1]">
+                  <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                     <span>{UI_COPY.about.highlight2[lang]}</span>
                   </div>
@@ -423,34 +428,40 @@ export function App() {
                   <Compass className="h-3.5 w-3.5" />
                   {UI_COPY.about.careerTag[lang]}
                 </span>
-                <h3 className="text-lg font-bold leading-snug text-[#F1F5F2] sm:text-xl">
+                <h3 className="text-lg font-bold leading-snug text-[var(--text-primary)] sm:text-xl">
                   {UI_COPY.about.careerTitle[lang]}
                 </h3>
-                <p className="text-sm leading-[1.75] text-[#A3B8B1] sm:text-[15px]">
+                <p className="text-sm leading-[1.75] text-[var(--text-secondary)] sm:text-[15px]">
                   {UI_COPY.about.careerDesc[lang]}
                 </p>
               </SpotlightCard>
 
-              {/* Side Bento Block 3: Recognition & Style */}
+              {/* Side Bento Block 3: Recognition & Gemini Certificate */}
               <SpotlightCard className="reveal flex flex-col gap-4 rounded-2xl p-6 sm:p-7 lg:col-span-5">
                 <span className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-300">
                   <Award className="h-3.5 w-3.5" />
                   {UI_COPY.about.styleTag[lang]}
                 </span>
 
-                <div className="flex items-center gap-3 rounded-xl border border-brand-500/20 bg-[#10201D] p-3.5">
+                <div className="flex items-center gap-3 rounded-xl border border-brand-500/20 bg-[var(--bg-secondary)] p-3.5">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-400">
                     <GraduationCap className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-[#F1F5F2]">{UI_COPY.about.certTitle[lang]}</p>
-                    <p className="text-xs text-[#A3B8B1]">{UI_COPY.about.certSub[lang]}</p>
+                    <p className="text-sm font-bold text-[var(--text-primary)]">{UI_COPY.about.certTitle[lang]}</p>
+                    <p className="text-xs text-[var(--text-secondary)]">{UI_COPY.about.certSub[lang]}</p>
                   </div>
                 </div>
 
-                <p className="text-sm leading-[1.75] text-[#A3B8B1] sm:text-[15px]">
-                  {UI_COPY.about.styleDesc[lang]}
-                </p>
+                <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm dark:border-indigo-400/20">
+                  <img
+                    src="/images/gemini-certificate.jpg"
+                    alt={`${UI_COPY.about.certTitle[lang]} — ${PROFILE_INFO.name[lang]}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full object-cover"
+                  />
+                </div>
               </SpotlightCard>
             </div>
           </div>
@@ -466,10 +477,10 @@ export function App() {
                 <span>{UI_COPY.experience.eyebrow[lang]}</span>
                 <span className="h-px w-9 bg-brand-500/30" />
               </div>
-              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#F1F5F2] sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
                 {UI_COPY.experience.title[lang]}
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#A3B8B1]">
+              <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
                 {UI_COPY.experience.subtitle[lang]}
               </p>
             </div>
@@ -490,8 +501,8 @@ export function App() {
                       aria-hidden="true"
                       className={`absolute -left-7 top-7 flex h-6 w-6 items-center justify-center rounded-full border-2 sm:-left-10 sm:h-8 sm:w-8 ${
                         idx === EXPERIENCES.length - 1
-                          ? 'border-brand-400 bg-[#0A1412] shadow-[0_0_16px_rgba(16,185,129,0.5)]'
-                          : 'border-brand-500/60 bg-[#0A1412]'
+                          ? 'border-brand-400 bg-[var(--bg-primary)] shadow-[0_0_16px_rgba(67,56,202,0.5)]'
+                          : 'border-brand-500/60 bg-[var(--bg-primary)]'
                       }`}
                     >
                       <span
@@ -508,7 +519,7 @@ export function App() {
                             <Briefcase className="h-3.5 w-3.5 text-brand-400" />
                             <span>{exp.company[lang]}</span>
                           </div>
-                          <h3 className="mt-1.5 text-lg font-bold leading-snug text-[#F1F5F2] sm:text-xl">
+                          <h3 className="mt-1.5 text-lg font-bold leading-snug text-[var(--text-primary)] sm:text-xl">
                             {exp.role[lang]}
                           </h3>
                         </div>
@@ -523,7 +534,7 @@ export function App() {
                         {exp.highlights[lang].map((point) => (
                           <li
                             key={point}
-                            className="flex items-start gap-2.5 text-sm leading-[1.7] text-[#A3B8B1] sm:text-[15px]"
+                            className="flex items-start gap-2.5 text-sm leading-[1.7] text-[var(--text-secondary)] sm:text-[15px]"
                           >
                             <Check className="mt-1 h-4 w-4 shrink-0 text-brand-400" />
                             <span>{point}</span>
@@ -535,7 +546,7 @@ export function App() {
                         {exp.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-md border border-brand-500/20 bg-[#10201D] px-2.5 py-1 text-xs font-medium text-[#D1E3DC]"
+                            className="rounded-md border border-brand-500/20 bg-[var(--bg-secondary)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
                           >
                             {tag}
                           </span>
@@ -550,7 +561,14 @@ export function App() {
         </section>
 
         {/* ================================================================
-            03. SERVICES & WORKFLOW SECTION (+ Vision AI Mascot)
+            03. ACADEMIC KNOWLEDGE HUB (CSS 3D Orbital Curriculum)
+            ================================================================ */}
+        <section id="knowledge" className="scroll-mt-28 overflow-x-clip pb-20 pt-28 md:pt-32 lg:pb-24">
+          <Knowledge3D lang={lang} />
+        </section>
+
+        {/* ================================================================
+            04. SERVICES & WORKFLOW SECTION (+ Vision AI Mascot)
             ================================================================ */}
         <section id="services" className="scroll-mt-20 py-20 lg:py-24">
           <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
@@ -560,10 +578,10 @@ export function App() {
                   <span>{UI_COPY.services.eyebrow[lang]}</span>
                   <span className="h-px w-9 bg-brand-500/30" />
                 </div>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#F1F5F2] sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
                   {UI_COPY.services.title[lang]}
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#A3B8B1]">
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
                   {UI_COPY.services.subtitle[lang]}
                 </p>
               </div>
@@ -586,11 +604,11 @@ export function App() {
                     {getServiceIcon(service.icon)}
                   </div>
 
-                  <h3 className="text-lg font-bold leading-snug text-[#F1F5F2]">
+                  <h3 className="text-lg font-bold leading-snug text-[var(--text-primary)]">
                     {service.title[lang]}
                   </h3>
 
-                  <p className="flex-grow text-sm leading-[1.75] text-[#A3B8B1] sm:text-[15px]">
+                  <p className="flex-grow text-sm leading-[1.75] text-[var(--text-secondary)] sm:text-[15px]">
                     {service.description[lang]}
                   </p>
 
@@ -598,7 +616,7 @@ export function App() {
                     {service.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full bg-[#10201D] px-2.5 py-1 text-xs font-medium text-[#A3B8B1]"
+                        className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
                       >
                         {tag}
                       </span>
@@ -609,9 +627,9 @@ export function App() {
             </div>
 
             {/* 4-Step Horizontal Workflow Bar */}
-            <div className="reveal mt-6 rounded-2xl border border-brand-500/20 bg-[#122420] p-6 shadow-sm sm:p-7">
+            <div className="reveal mt-6 rounded-2xl border border-brand-500/20 bg-[var(--bg-surface)] p-6 shadow-sm sm:p-7">
               <div className="mb-5 flex items-center justify-between gap-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#A3B8B1]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   {UI_COPY.services.workflowLabel[lang]}
                 </span>
                 <span className="text-xs font-semibold text-brand-400">
@@ -623,12 +641,12 @@ export function App() {
                 {WORKFLOW_STEPS.map((step) => (
                   <li
                     key={step.number}
-                    className="flex items-center gap-3 rounded-xl border border-transparent bg-[#10201D] px-4 py-3.5 transition-colors hover:border-brand-500/35 hover:bg-brand-500/10"
+                    className="flex items-center gap-3 rounded-xl border border-transparent bg-[var(--bg-secondary)] px-4 py-3.5 transition-colors hover:border-brand-500/35 hover:bg-brand-500/10"
                   >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-500/25 bg-[#122420] font-mono text-xs font-bold text-brand-400">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-500/25 bg-[var(--bg-surface)] font-mono text-xs font-bold text-brand-400">
                       {step.number}
                     </span>
-                    <span className="text-sm font-semibold text-[#F1F5F2]">{step.title[lang]}</span>
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">{step.title[lang]}</span>
                   </li>
                 ))}
               </ol>
@@ -647,10 +665,10 @@ export function App() {
                   <span>{UI_COPY.skills.eyebrow[lang]}</span>
                   <span className="h-px w-9 bg-brand-500/30" />
                 </div>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#F1F5F2] sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
                   {UI_COPY.skills.title[lang]}
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-[#A3B8B1]">
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
                   {UI_COPY.skills.subtitle[lang]}
                 </p>
               </div>
@@ -673,10 +691,10 @@ export function App() {
                       {getSkillIcon(group.icon)}
                     </div>
                     <div>
-                      <h3 className="text-base font-bold leading-snug text-[#F1F5F2] sm:text-lg">
+                      <h3 className="text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
                         {group.title[lang]}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#A3B8B1]">
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                         {String(group.skills.length).padStart(2, '0')} {UI_COPY.skills.countSuffix[lang]}
                       </p>
                     </div>
@@ -686,7 +704,7 @@ export function App() {
                     {group.skills.map((skill) => (
                       <li
                         key={skill}
-                        className="rounded-lg border border-brand-500/20 bg-[#10201D] px-3 py-1.5 text-xs font-medium text-[#D1E3DC] transition-all hover:-translate-y-0.5 hover:border-brand-400/50 hover:bg-brand-500/15 hover:text-brand-300"
+                        className="rounded-lg border border-brand-500/20 bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-all hover:-translate-y-0.5 hover:border-brand-400/50 hover:bg-brand-500/15 hover:text-brand-300"
                       >
                         {skill}
                       </li>
@@ -714,7 +732,7 @@ export function App() {
             ================================================================ */}
         <section id="contact" className="scroll-mt-20 py-20 lg:py-24">
           <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
-            <div className="reveal rounded-3xl border border-brand-500/20 bg-[#122420] p-6 shadow-sm sm:p-10 lg:p-12">
+            <div className="reveal rounded-3xl border border-brand-500/20 bg-[var(--bg-surface)] p-6 shadow-sm sm:p-10 lg:p-12">
               <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
                 <div className="max-w-2xl">
                   <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
@@ -722,11 +740,11 @@ export function App() {
                     <span className="h-px w-9 bg-brand-500/30" />
                   </div>
 
-                  <h2 className="mt-3 text-2xl font-extrabold leading-snug text-[#F1F5F2] sm:text-4xl">
+                  <h2 className="mt-3 text-2xl font-extrabold leading-snug text-[var(--text-primary)] sm:text-4xl">
                     {UI_COPY.contact.heading[lang]}
                   </h2>
 
-                  <p className="mt-3 text-sm leading-[1.75] text-[#A3B8B1] sm:text-base">
+                  <p className="mt-3 text-sm leading-[1.75] text-[var(--text-secondary)] sm:text-base">
                     {UI_COPY.contact.subtitle[lang]}
                   </p>
                 </div>
@@ -754,14 +772,14 @@ export function App() {
                           {getContactIcon(channel.icon)}
                         </div>
                         <div className="min-w-0">
-                          <span className="block text-xs font-semibold uppercase tracking-wider text-[#A3B8B1]">
+                          <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                             {channel.label[lang]}
                           </span>
                           <a
                             href={channel.href}
                             target={channel.external ? '_blank' : undefined}
                             rel={channel.external ? 'noopener noreferrer' : undefined}
-                            className="mt-0.5 block truncate text-[15px] font-bold text-[#F1F5F2] transition-colors hover:text-brand-400"
+                            className="mt-0.5 block truncate text-[15px] font-bold text-[var(--text-primary)] transition-colors hover:text-brand-400"
                           >
                             {channel.displayValue[lang]}
                           </a>
@@ -781,8 +799,8 @@ export function App() {
                             }
                             className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all sm:w-auto ${
                               isCopied
-                                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
-                                : 'border-brand-500/20 bg-[#10201D] text-[#A3B8B1] hover:border-brand-400/50 hover:text-brand-300'
+                                ? 'border-brand-500/25 bg-brand-500/10 text-brand-700 dark:text-brand-300'
+                                : 'border-brand-500/20 bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-brand-400/50 hover:text-brand-300'
                             }`}
                           >
                             {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -793,7 +811,7 @@ export function App() {
                             href={channel.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-brand-500/20 bg-[#10201D] px-3 py-2 text-xs font-semibold text-[#A3B8B1] transition-colors hover:border-brand-400/50 hover:text-brand-300 sm:w-auto"
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-brand-500/20 bg-[var(--bg-secondary)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-brand-400/50 hover:text-brand-300 sm:w-auto"
                           >
                             <span>{channel.actionLabel?.[lang]}</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -810,18 +828,18 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-brand-500/20 bg-[#122420] py-8">
+      <footer className="border-t border-brand-500/20 bg-[var(--bg-surface)] py-8">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-3.5">
             <a
               href="#hero"
-              className="font-mono text-base font-bold tracking-tight text-[#F1F5F2]"
+              className="font-mono text-base font-bold tracking-tight text-[var(--text-primary)]"
             >
               VUXN<span className="text-brand-400">.AI</span>
             </a>
-            <p className="text-sm text-[#A3B8B1]">{UI_COPY.footer.copyright[lang]}</p>
+            <p className="text-sm text-[var(--text-secondary)]">{UI_COPY.footer.copyright[lang]}</p>
           </div>
-          <p className="text-xs text-[#A3B8B1]">{UI_COPY.footer.meta[lang]}</p>
+          <p className="text-xs text-[var(--text-secondary)]">{UI_COPY.footer.meta[lang]}</p>
         </div>
       </footer>
 
@@ -832,7 +850,7 @@ export function App() {
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed bottom-6 left-4 right-4 z-[1300] inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#F1F5F2] px-4 py-3 text-sm font-semibold text-[#173A32] shadow-xl transition-all duration-300 sm:left-6 sm:right-auto sm:justify-start ${
+        className={`pointer-events-none fixed bottom-6 left-4 right-4 z-[1300] inline-flex items-center justify-center gap-2.5 rounded-xl bg-[var(--bg-surface-solid)] px-4 py-3 text-sm font-semibold text-[var(--text-primary)] shadow-xl transition-all duration-300 sm:left-6 sm:right-auto sm:justify-start ${
           toastVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >
@@ -846,7 +864,7 @@ export function App() {
         onClick={scrollToTop}
         aria-label={UI_COPY.footer.backToTop[lang]}
         title={UI_COPY.footer.backToTop[lang]}
-        className={`fixed bottom-6 right-4 z-[950] inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brand-500/25 bg-[#122420] text-[#F1F5F2] shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-500 hover:bg-brand-500 hover:text-white sm:right-6 ${
+        className={`fixed bottom-6 right-4 z-[950] inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brand-500/25 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-500 hover:bg-brand-500 hover:text-white sm:right-6 ${
           showBackToTop ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
         }`}
       >

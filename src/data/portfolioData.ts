@@ -77,6 +77,23 @@ export interface ContactChannel {
   icon: 'phone' | 'mail' | 'facebook' | 'github';
 }
 
+export interface KnowledgeItem {
+  name: LocalizedText;
+  description: LocalizedText;
+}
+
+export interface KnowledgeGroup {
+  id: string;
+  label: LocalizedText;
+  shortTab: LocalizedText;
+  title: LocalizedText;
+  subtitle: LocalizedText;
+  items: KnowledgeItem[];
+  footerBadge: LocalizedText;
+  tags: string[];
+  icon: 'brain' | 'database' | 'sigma' | 'code';
+}
+
 export const PROFILE_INFO = {
   brand: 'VUXN.AI',
   name: {
@@ -166,7 +183,7 @@ export const UI_COPY = {
       vi: 'Mong muốn phát triển chuyên sâu trong lĩnh vực AI Engineering, đặc biệt là AI Application Development, Generative AI và RAG. Có kinh nghiệm thực hành xây dựng chatbot, tích hợp mô hình AI và xử lý dữ liệu; sẵn sàng tham gia các dự án thực tế để nâng cao kỹ năng lập trình và phát triển giải pháp AI phục vụ doanh nghiệp.',
       en: 'Focused on growing in AI Engineering, specifically AI Application Development, Generative AI, and RAG. Hands-on experience building chatbots, integrating LLM APIs, and processing structured/unstructured data; eager to contribute to real-world projects and deliver practical AI solutions for businesses.'
     },
-    styleTag: { vi: 'Dấu ấn & Phong cách', en: 'Credentials & Craft' },
+    styleTag: { vi: 'Dấu ấn', en: 'Credentials' },
     certTitle: {
       vi: 'Gemini Certified University Student',
       en: 'Gemini Certified University Student'
@@ -174,10 +191,6 @@ export const UI_COPY = {
     certSub: {
       vi: 'Google for Education · 2026',
       en: 'Google for Education · 2026'
-    },
-    styleDesc: {
-      vi: 'Ưu tiên thiết kế sạch sẽ, mã nguồn mạch lạc, trải nghiệm mượt mà và cấu trúc mô-đun dễ bảo trì, mở rộng về lâu dài.',
-      en: 'Prioritizing clean design, readable code, fluid UX, and modular architectures that stay easy to maintain and scale.'
     }
   },
   experience: {
@@ -191,8 +204,22 @@ export const UI_COPY = {
       en: 'Key milestones working directly inside production project teams—from quality & content operations to full-stack enterprise AI development.'
     }
   },
+  knowledge: {
+    pill: { vi: '3D ORBITAL KNOWLEDGE HUB', en: '3D ORBITAL KNOWLEDGE HUB' },
+    eyebrow: { vi: '03. Kiến thức chuyên ngành', en: '03. Academic Knowledge' },
+    title: {
+      vi: 'Nền Tảng Kiến Thức Chuyên Ngành',
+      en: 'Academic Knowledge & AI Curriculum'
+    },
+    prevAria: { vi: 'Nhóm kiến thức trước', en: 'Previous knowledge group' },
+    nextAria: { vi: 'Nhóm kiến thức tiếp theo', en: 'Next knowledge group' },
+    dragHint: {
+      vi: '← Bấm nút, kéo hoặc chọn thẻ để xoay 360° →',
+      en: '← Click arrows, drag, or select a card to rotate 360° →'
+    }
+  },
   services: {
-    eyebrow: { vi: '03. Giải pháp & Lĩnh vực', en: '03. Solutions & Focus' },
+    eyebrow: { vi: '04. Giải pháp & Lĩnh vực', en: '04. Solutions & Focus' },
     title: {
       vi: 'Lĩnh vực triển khai và giá trị mang lại',
       en: 'Core Capabilities & Practical Delivery'
@@ -205,7 +232,7 @@ export const UI_COPY = {
     workflowCount: { vi: '04 bước', en: '04 steps' }
   },
   skills: {
-    eyebrow: { vi: '04. Hệ sinh thái Kỹ năng', en: '04. Tech Ecosystem' },
+    eyebrow: { vi: '05. Hệ sinh thái Kỹ năng', en: '05. Tech Ecosystem' },
     title: {
       vi: 'Kỹ năng chuyên môn và công nghệ thực chiến',
       en: 'Core Technical Skills & Stack'
@@ -221,7 +248,7 @@ export const UI_COPY = {
       vi: 'TRẢI NGHIỆM 3D INTERACTIVE',
       en: '3D INTERACTIVE SHOWCASE'
     },
-    eyebrow: { vi: '05. Dự Án Tiêu Biểu', en: '05. Featured Projects' },
+    eyebrow: { vi: '06. Dự Án Tiêu Biểu', en: '06. Featured Projects' },
     title: {
       vi: 'Dự Án Tiêu Biểu',
       en: 'Featured Projects'
@@ -258,7 +285,7 @@ export const UI_COPY = {
     }
   },
   contact: {
-    eyebrow: { vi: '06. Liên hệ & Hợp tác', en: '06. Contact & Collaboration' },
+    eyebrow: { vi: '07. Liên hệ & Hợp tác', en: '07. Contact & Collaboration' },
     heading: {
       vi: 'Có ý tưởng về Website hoặc giải pháp AI? Hãy trao đổi cùng mình.',
       en: 'Have an idea for a Website or AI solution? Let’s talk.'
@@ -289,10 +316,84 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'hero', label: { vi: 'Trang chủ', en: 'Home' }, code: '00' },
   { id: 'about', label: { vi: 'Giới thiệu', en: 'About' }, code: '01' },
   { id: 'experience', label: { vi: 'Kinh nghiệm', en: 'Experience' }, code: '02' },
-  { id: 'services', label: { vi: 'Lĩnh vực', en: 'Solutions' }, code: '03' },
-  { id: 'skills', label: { vi: 'Kỹ năng', en: 'Skills' }, code: '04' },
-  { id: 'projects', label: { vi: 'Dự án', en: 'Projects' }, code: '05' },
-  { id: 'contact', label: { vi: 'Liên hệ', en: 'Contact' }, code: '06' }
+  { id: 'knowledge', label: { vi: 'Kiến thức', en: 'Knowledge' }, code: '03' },
+  { id: 'services', label: { vi: 'Lĩnh vực', en: 'Solutions' }, code: '04' },
+  { id: 'skills', label: { vi: 'Kỹ năng', en: 'Skills' }, code: '05' },
+  { id: 'projects', label: { vi: 'Dự án', en: 'Projects' }, code: '06' },
+  { id: 'contact', label: { vi: 'Liên hệ', en: 'Contact' }, code: '07' }
+];
+
+export const KNOWLEDGE_GROUPS: KnowledgeGroup[] = [
+  {
+    id: 'ai-ml-dl',
+    label: { vi: '01 / 04 · AI, HỌC MÁY & HỌC SÂU', en: '01 / 04 · AI, ML & DEEP LEARNING' },
+    shortTab: { vi: 'AI & Học sâu', en: 'AI & Deep Learning' },
+    title: { vi: 'AI, Machine Learning & Deep Learning', en: 'AI, Machine Learning & Deep Learning' },
+    subtitle: {
+      vi: 'Nền tảng thuật toán trí tuệ nhân tạo, khai phá dữ liệu và các kiến trúc mạng nơ-ron học sâu từ cơ bản đến nâng cao.',
+      en: 'Foundational AI algorithms, classical data mining, and deep neural architectures from fundamentals to advanced models.'
+    },
+    items: [
+      { name: { vi: 'Trí tuệ nhân tạo', en: 'Artificial Intelligence' }, description: { vi: 'Thuật toán tìm kiếm (BFS, DFS, UCS, A*, Heuristic), tìm kiếm đối kháng (Minimax, Alpha-Beta), bài toán thỏa mãn ràng buộc (CSP) và suy diễn logic.', en: 'Search algorithms (BFS, DFS, UCS, A*, Heuristics), adversarial search (Minimax, Alpha-Beta), CSP, knowledge representation & logical inference.' } },
+      { name: { vi: 'Học máy & Khai phá dữ liệu', en: 'Machine Learning & Data Mining' }, description: { vi: 'Học có giám sát (Regression, Decision Tree, Random Forest, SVM, KNN, Naive Bayes), học không giám sát (K-Means, PCA), khai phá luật kết hợp và đánh giá mô hình (Cross-Validation, F1, ROC-AUC).', en: 'Supervised learning (Regression, Trees, Random Forest, SVM, KNN, Naive Bayes), unsupervised learning (K-Means, PCA), association rules, and evaluation (Cross-Validation, F1, ROC-AUC).' } },
+      { name: { vi: 'Học sâu 1', en: 'Deep Learning 1' }, description: { vi: 'Mạng nơ-ron đa tầng (MLP), lan truyền ngược (Backpropagation), hàm kích hoạt/mất mát, tối ưu hóa (SGD, Adam), chống overfitting (Dropout, BatchNorm, L1/L2) và mạng tích chập (CNN).', en: 'Multi-layer Perceptrons (MLP), Backpropagation, activation/loss functions, optimizers (SGD, Adam), regularization (Dropout, BatchNorm, L1/L2), and Convolutional Neural Networks (CNN).' } },
+      { name: { vi: 'Học sâu 2', en: 'Deep Learning 2' }, description: { vi: 'Mạng xử lý chuỗi (RNN, LSTM, GRU), cơ chế Attention & kiến trúc Transformer, Transfer Learning, nhận diện & phân đoạn ảnh (Object Detection, Segmentation) và mô hình sinh cơ bản.', en: 'Sequence models (RNN, LSTM, GRU), Attention & Transformers, Transfer Learning, advanced vision (Object Detection, Segmentation), and generative model fundamentals.' } },
+      { name: { vi: 'Special Topics in AI & Data Science', en: 'Special Topics in AI & Data Science' }, description: { vi: 'Chuyên đề AI & Khoa học dữ liệu hiện đại, đánh giá độ tin cậy, đạo đức AI và kiến trúc hệ thống AI thế hệ mới.', en: 'Modern AI paradigms, model reliability, AI ethics, and contemporary intelligent system architectures.' } },
+      { name: { vi: 'Emerging Technologies', en: 'Emerging Technologies' }, description: { vi: 'Cập nhật xu hướng công nghệ mới nổi và cách kết hợp nền tảng công nghệ hiện đại vào bài toán thực tiễn.', en: 'Tracking emerging computing trends and integrating modern technological paradigms.' } }
+    ],
+    footerBadge: { vi: '06 Học phần chuyên sâu · Search · ML · CNN · RNN · Transformer', en: '06 Core Courses · Search · ML · CNN · RNN · Transformer' },
+    tags: ['AI & Search', 'Machine Learning', 'Deep Learning'],
+    icon: 'brain'
+  },
+  {
+    id: 'data-databases',
+    label: { vi: '02 / 04 · DỮ LIỆU & CƠ SỞ DỮ LIỆU', en: '02 / 04 · DATA SCIENCE & DATABASES' },
+    shortTab: { vi: 'Khoa học Dữ liệu', en: 'Data & Databases' },
+    title: { vi: 'Khoa học Dữ liệu & Cơ sở Dữ liệu', en: 'Data Science, Big Data & Databases' },
+    subtitle: { vi: 'Quy trình thu thập, làm sạch, phân tích khám phá dữ liệu, xử lý dữ liệu lớn phân tán và thiết kế hệ quản trị CSDL chuẩn mực.', en: 'End-to-end data acquisition, cleaning, exploratory analysis, distributed big data processing, and relational database design.' },
+    items: [
+      { name: { vi: 'Lập trình cho AI & Khoa học dữ liệu', en: 'Programming for AI & Data Science' }, description: { vi: 'Tính toán mảng đa chiều, đại số vector hóa và xây dựng pipeline thực nghiệm bằng hệ sinh thái Python (NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn).', en: 'Vectorized numerical computing and experimental pipelines with the Python scientific stack (NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn).' } },
+      { name: { vi: 'Thu thập và Phân tích dữ liệu', en: 'Data Collection & Analysis' }, description: { vi: 'Khai thác dữ liệu đa nguồn (CSV, JSON, API, Web), làm sạch dữ liệu (xử lý khuyết thiếu, ngoại lai), trích xuất đặc trưng (Feature Engineering) và phân tích khám phá (EDA).', en: 'Multi-source data extraction (CSV, JSON, APIs, Web), cleaning (missing values, outliers), Feature Engineering, and Exploratory Data Analysis (EDA).' } },
+      { name: { vi: 'Nhập môn Khoa học dữ liệu & Dữ liệu lớn', en: 'Intro to Data Science & Big Data' }, description: { vi: 'Quy trình Khoa học dữ liệu (CRISP-DM), đặc trưng Big Data (5Vs), hệ thống lưu trữ phân tán (HDFS), mô hình MapReduce và nền tảng Hadoop/Spark.', en: 'CRISP-DM lifecycle, Big Data 5Vs, distributed storage (HDFS), MapReduce paradigm, and distributed processing foundations (Hadoop, Spark).' } },
+      { name: { vi: 'Cơ sở dữ liệu & Hệ quản trị CSDL', en: 'Databases & DBMS' }, description: { vi: 'Thiết kế mô hình thực thể kết hợp (ERD), đại số quan hệ, chuẩn hóa lược đồ (1NF–3NF/BCNF), truy vấn SQL nâng cao (JOIN, Subquery, Index, View, Transaction).', en: 'Entity-Relationship modeling (ERD), relational algebra, schema normalization (1NF–3NF/BCNF), and SQL querying (JOIN, Subqueries, Indexing, Views, Transactions).' } }
+    ],
+    footerBadge: { vi: '04 Học phần dữ liệu · EDA · Big Data · Relational DB · SQL', en: '04 Data Courses · EDA · Big Data · Relational DB · SQL' },
+    tags: ['Data Science', 'Big Data', 'Databases'],
+    icon: 'database'
+  },
+  {
+    id: 'math-ai',
+    label: { vi: '03 / 04 · TOÁN NỀN TẢNG CHO AI', en: '03 / 04 · MATHEMATICS FOR AI' },
+    shortTab: { vi: 'Toán cho AI', en: 'Math for AI' },
+    title: { vi: 'Toán Học Nền Tảng cho AI & ML', en: 'Mathematical Foundations for AI & ML' },
+    subtitle: { vi: 'Cơ sở toán học vững chắc giúp hiểu sâu cơ chế huấn luyện, hội tụ, tối ưu hóa và suy luận xác suất trong mô hình học máy.', en: 'Rigorous mathematical foundations behind model training, convergence, optimization, and probabilistic inference.' },
+    items: [
+      { name: { vi: 'Đại số tuyến tính (Toán cho AI & ML)', en: 'Linear Algebra (Math for AI & ML)' }, description: { vi: 'Không gian vector, phép biến đổi tuyến tính, phép toán ma trận, trị riêng & vector riêng, phân rã ma trận (Eigen, SVD) cho giảm chiều và biểu diễn dữ liệu.', en: 'Vector spaces, linear transformations, matrix calculus, eigenvalues/eigenvectors, and matrix decompositions (Eigen, SVD) for representation & dimensionality reduction.' } },
+      { name: { vi: 'Giải tích & Tối ưu hóa (Toán cho AI & ML)', en: 'Calculus & Optimization (Math for AI & ML)' }, description: { vi: 'Đạo hàm riêng, quy tắc chuỗi (Chain Rule), Gradient, ma trận Jacobian/Hessian, tối ưu hóa lồi và nguyên lý hoạt động của Gradient Descent.', en: 'Partial derivatives, Chain Rule, Gradients, Jacobian/Hessian matrices, convex optimization, and Gradient Descent mechanics.' } },
+      { name: { vi: 'Xác suất thống kê', en: 'Probability & Statistics' }, description: { vi: 'Biến ngẫu nhiên rời rạc & liên tục, các phân phối xác suất chuẩn/nhị thức/Poisson, định lý Bayes, kỳ vọng/phương sai/hiệp phương sai, ước lượng MLE/MAP và kiểm định giả thuyết.', en: "Discrete & continuous random variables, key distributions (Normal, Binomial, Poisson), Bayes' Theorem, expectation/covariance, MLE/MAP estimation, and hypothesis testing." } },
+      { name: { vi: 'Toán rời rạc', en: 'Discrete Mathematics' }, description: { vi: 'Logic mệnh đề & vị từ, lý thuyết tập hợp & ánh xạ, tổ hợp, quy nạp toán học, lý thuyết đồ thị và cây ứng dụng trong phân tích thuật toán.', en: 'Propositional & predicate logic, set theory & relations, combinatorics, mathematical induction, graph theory, and trees.' } }
+    ],
+    footerBadge: { vi: '03 Học phần toán học · Linear Algebra · Calculus · Bayes · Graph', en: '03 Math Courses · Linear Algebra · Calculus · Bayes · Graph' },
+    tags: ['Linear Algebra', 'Optimization', 'Probability'],
+    icon: 'sigma'
+  },
+  {
+    id: 'programming-software',
+    label: { vi: '04 / 04 · LẬP TRÌNH & KỸ THUẬT PHẦN MỀM', en: '04 / 04 · PROGRAMMING & SOFTWARE ENG' },
+    shortTab: { vi: 'Kỹ thuật Phần mềm', en: 'Software Eng' },
+    title: { vi: 'Lập Trình & Kỹ Thuật Phần Mềm', en: 'Programming & Software Engineering' },
+    subtitle: { vi: 'Tư duy thuật toán, kiến trúc hướng đối tượng, quy trình kỹ nghệ phần mềm và công nghệ web để xây dựng hệ thống hoàn chỉnh.', en: 'Algorithmic problem-solving, object-oriented design, engineering workflows, and web fundamentals for production-ready systems.' },
+    items: [
+      { name: { vi: 'Lập trình Python', en: 'Python Programming' }, description: { vi: 'Cú pháp cốt lõi, cấu trúc điều khiển, hàm, xử lý tệp tin & ngoại lệ, lập trình hàm cơ bản và tổ chức cấu trúc module/package sạch sẽ.', en: 'Core syntax, control flow, functions, file & exception handling, functional basics, and clean module/package architecture.' } },
+      { name: { vi: 'Cấu trúc dữ liệu & Giải thuật', en: 'Data Structures & Algorithms' }, description: { vi: 'Phân tích độ phức tạp (Big-O), mảng, danh sách liên kết, Stack/Queue, cây nhị phân tìm kiếm (BST), Hash Table, đồ thị, sắp xếp/tìm kiếm, đệ quy và quy hoạch động.', en: 'Big-O complexity analysis, arrays, linked lists, stacks/queues, Binary Search Trees (BST), hash tables, graphs, sorting/searching, recursion, and dynamic programming.' } },
+      { name: { vi: 'Lập trình hướng đối tượng (OOP)', en: 'Object-Oriented Programming (OOP)' }, description: { vi: 'Bốn tính chất cốt lõi (Đóng gói, Kế thừa, Đa hình, Trừu tượng), thiết kế Class/Interface và tư duy tổ chức mã nguồn dễ mở rộng.', en: 'Encapsulation, Inheritance, Polymorphism, Abstraction, clean class/interface modeling, and maintainable code design.' } },
+      { name: { vi: 'Software Engineering', en: 'Software Engineering' }, description: { vi: 'Vòng đời phát triển phần mềm (SDLC), quy trình Agile/Scrum, phân tích yêu cầu & biểu đồ UML, kiểm thử phần mềm và quản lý mã nguồn với Git.', en: 'Software Development Life Cycle (SDLC), Agile/Scrum practices, requirement analysis & UML modeling, software testing, and Git version control.' } },
+      { name: { vi: 'Công nghệ Web', en: 'Web Technologies' }, description: { vi: 'Giao thức HTTP/HTTPS, kiến trúc Client–Server, thao tác DOM, HTML5/CSS3/JavaScript, thiết kế Responsive và giao tiếp RESTful API.', en: 'HTTP/HTTPS, Client–Server architecture, DOM manipulation, HTML5/CSS3/JavaScript, responsive UI design, and RESTful API communication.' } }
+    ],
+    footerBadge: { vi: '05 Học phần nền tảng · Python · DSA · OOP · SDLC · Web', en: '05 Core Courses · Python · DSA · OOP · SDLC · Web' },
+    tags: ['Python', 'Algorithms', 'Software Engineering'],
+    icon: 'code'
+  }
 ];
 
 /* Chronological order from oldest to newest (Gravity Global -> SweetSoft) */
@@ -344,16 +445,16 @@ export const EXPERIENCES: ExperienceItem[] = [
         'Tham gia phát triển hệ thống Honda AI Assistant hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy.',
         'Nghiên cứu và triển khai kiến trúc RAG kết hợp PostgreSQL + pgvector, tích hợp LLM API và tính năng Text-to-SQL.',
         'Thu thập, xử lý, chuẩn hóa dữ liệu từ Excel; xây dựng cơ chế phân quyền Admin/Staff (RBAC) và thực hiện kiểm thử cơ sở dữ liệu, truy xuất tài liệu, kiểm soát quyền truy cập.',
-        'Tham gia phát triển Backend (Python, Flask) và Frontend (React, TypeScript), quản lý mã nguồn bằng Git/GitHub.'
+        'Tham gia phát triển Backend (Python, FastAPI) và Frontend (React, TypeScript), quản lý mã nguồn bằng Git/GitHub.'
       ],
       en: [
         'Developed Honda AI Assistant, an AI-powered chatbot for motorcycle dealership customer, product, and inventory lookup.',
         'Researched and implemented RAG architecture with PostgreSQL + pgvector, LLM API integration, and Text-to-SQL querying.',
         'Collected, cleaned, and standardized Excel datasets; built Admin/Staff RBAC and conducted database, retrieval, and access-control testing.',
-        'Contributed to Backend (Python, Flask) and Frontend (React, TypeScript) development using Git/GitHub workflows.'
+        'Contributed to Backend (Python, FastAPI) and Frontend (React, TypeScript) development using Git/GitHub workflows.'
       ]
     },
-    tags: ['Python', 'Flask', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'RAG', 'Text-to-SQL', 'RBAC']
+    tags: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'RAG', 'SQL', 'RBAC']
   }
 ];
 
@@ -471,40 +572,48 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'honda-ai-assistant',
     title: {
-      vi: 'Honda AI Assistant – Hệ thống trợ lý AI đại lý xe máy',
-      en: 'Honda AI Assistant – Motorcycle Dealership AI System'
+      vi: 'Honda AI Assistant – Trợ Lý AI Chatbot RAG Đại Lý Xe Máy',
+      en: 'Honda AI Assistant – Local RAG & SQL Dealership Chatbot'
     },
     category: 'ai-chatbot',
     categoryLabel: { vi: 'AI & Chatbot', en: 'AI & Chatbot' },
     image: '/images/projects/honda-ai.png',
     featured: true,
     summary: {
-      vi: 'Hệ thống chatbot hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy. Ứng dụng kiến trúc RAG kết hợp PostgreSQL + pgvector, xây dựng phân quyền Admin/Staff (RBAC) và kiểm thử toàn diện cơ sở dữ liệu, truy xuất tài liệu cùng kiểm soát quyền truy cập.',
-      en: 'AI chatbot system for motorcycle dealerships supporting customer, product, and inventory lookup. Implements RAG architecture with PostgreSQL + pgvector, Admin/Staff RBAC, and thorough database, document retrieval, and access-control testing.'
+      vi: 'Hệ thống trợ lý cố vấn nghiệp vụ nội bộ cho đại lý Honda HEAD, kết hợp RAG tài liệu nghiệp vụ và truy vấn SQL tồn kho 3 chi nhánh (NT01, NT02, CR01), chạy 100% AI cục bộ.',
+      en: 'Internal dealership AI advisor for Honda HEAD combining business-document RAG and controlled SQL inventory querying across 3 branches (NT01, NT02, CR01), running 100% locally.'
     },
     problem: {
-      vi: 'Đại lý xe máy cần tra cứu nhanh thông tin khách hàng, dòng xe, chính sách dịch vụ và tồn kho với phân tách quyền truy cập chặt chẽ giữa quản trị viên và nhân viên.',
-      en: 'Motorcycle dealerships require rapid lookup across customer records, vehicle catalog, policies, and live inventory while enforcing strict data access boundaries between Admins and Staff.'
+      vi: 'Đại lý cần tra cứu chính xác sản phẩm, tồn kho 3 chi nhánh và tài liệu nghiệp vụ doanh nghiệp trong hệ thống hỏi đáp an toàn, hoàn toàn cục bộ.',
+      en: 'The dealership needs accurate product and 3-branch inventory lookup plus grounded business-document Q&A through a secure, fully local system.'
     },
     solution: {
-      vi: 'Nghiên cứu và xây dựng hệ thống trợ lý AI full-stack bằng Python (Flask) và React (TypeScript), ứng dụng kiến trúc RAG trên PostgreSQL + pgvector, kết hợp phân quyền Admin/Staff (RBAC) và quy trình kiểm thử chặt chẽ cho cơ sở dữ liệu, truy xuất tài liệu và kiểm soát truy cập.',
-      en: 'Built a full-stack dealership AI assistant with Python (Flask) and React (TypeScript), combining RAG over PostgreSQL + pgvector with Admin/Staff RBAC and comprehensive testing across database integrity, document retrieval, and access control.'
+      vi: 'Xây dựng chatbot nội bộ bằng FastAPI, React 19 và PostgreSQL, kết hợp truy vấn SQL có allowlist, RAG tài liệu, Ollama cục bộ và phân quyền RBAC.',
+      en: 'Built an internal chatbot with FastAPI, React 19, and PostgreSQL, combining allowlist-controlled SQL, document RAG, local Ollama AI, and RBAC.'
     },
     highlights: {
       vi: [
-        'Hệ thống chatbot hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy.',
-        'Nghiên cứu và ứng dụng kiến trúc RAG kết hợp PostgreSQL + pgvector cho tìm kiếm ngữ nghĩa chính xác.',
-        'Xây dựng cơ chế phân quyền Admin/Staff (RBAC) kiểm soát phạm vi dữ liệu theo vai trò.',
-        'Thực hiện kiểm thử cơ sở dữ liệu, truy xuất tài liệu và kiểm soát quyền truy cập toàn diện.'
+        'Tra cứu sản phẩm & tồn kho 3 chi nhánh (SQL chỉ đọc an toàn): Tra cứu 58+ mẫu xe (SP0001–SP0058+), so sánh xe, kiểm kê 3 kho (NT01 Nha Trang Trung Tâm, NT02 Nha Trang Bắc, CR01 Cam Ranh), gợi ý thay thế 2 tầng; truy vấn tham số hóa theo allowlist chống SQL injection.',
+        'Hỏi đáp nghiệp vụ có căn cứ (RAG & Hybrid SQL+RAG): Trả lời quy trình bán hàng, bảo hành, bảo dưỡng 6 kỳ, trả góp, đăng ký biển số từ bộ tài liệu HEAD-* đã duyệt; kèm Source Panel xác thực JWT kiểm chứng tệp/phiên bản/đoạn trích (không lộ storage_path) và tự từ chối an toàn khi thiếu căn cứ.',
+        'Thêm xe & Trừ/Nhập tồn kho qua hội thoại (Đồng bộ 2 đích PostgreSQL ↔ Excel): Hỗ trợ câu lệnh tự nhiên có màn hình Preview chỉnh sửa, xác nhận token, backup có timestamp, chống âm kho và dùng SAVEPOINT tự hoàn tác nếu tệp Excel đang khóa.',
+        'Quản trị & Phân quyền RBAC (Admin / Staff): Xác thực JWT HS256 + Argon2id, vòng đời tài liệu RAG (upload → process → approve → replace → revoke), lịch sử riêng tư, phản hồi và giám sát độ trễ/lỗi.',
+        'Kết quả kiểm thử thực tế: Hoàn tất 33/33 test case (TC001–TC033), 188/188 unit test Backend & 52/52 test RBAC PASS; đánh giá 40 câu đóng băng đạt Retrieval Hit 90.0% (mở rộng 93.3%), Từ chối an toàn 100%, Xác minh nguồn DB 100%, độ trễ SQL 0.2–0.6s và RAG/Hybrid 1–6s trên GPU cục bộ.'
       ],
       en: [
-        'AI-powered chatbot enabling customer, product, and inventory lookup for motorcycle dealerships.',
-        'Researched and implemented RAG architecture backed by PostgreSQL + pgvector vector search.',
-        'Built Admin/Staff role-based access control (RBAC) to govern operational data access.',
-        'Executed thorough testing covering database queries, document retrieval, and access controls.'
+        'Multi-Branch Product & Inventory Lookup (Safe Read-Only SQL): Queries 58+ motorcycle models (SP0001–SP0058+), vehicle comparisons, and stock across 3 branches (NT01, NT02, CR01) with 2-tier fallback suggestions and allowlist-parameterized SQL against injection.',
+        'Grounded Policy Q&A (RAG & Hybrid SQL+RAG): Answers sales, warranty, 6-stage maintenance, installment, and registration workflows from approved HEAD-* documents with a JWT-authenticated Source Panel (zero storage_path leakage) and safe abstention.',
+        'Conversational Product Creation & Stock Updates (2-Way PostgreSQL ↔ Excel Sync): Natural-language add/sell/restock flow with editable Preview, token confirmation, timestamped Excel backup, anti-negative stock guard, and PostgreSQL SAVEPOINT rollback on locked Excel files.',
+        'RBAC Management (Admin / Staff): JWT HS256 + Argon2id authentication, full RAG document lifecycle (upload → process → approve → replace → revoke), per-user private history, quality feedback, and latency/error monitoring.',
+        'Verified Test Results: 33/33 test cases, 188/188 Backend unit tests & 52/52 RBAC tests PASSED; 40-query frozen benchmark achieved 90.0% Retrieval Hit (93.3% extended), 100% Safe Abstention, 100% DB Source Verifiability, 0.2–0.6s SQL latency and 1–6s local GPU RAG/Hybrid latency.'
       ]
     },
-    tech: ['Python', 'Flask', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'RAG', 'RBAC'],
+    tech: [
+      'Python 3.13', 'FastAPI', 'Pydantic v2', 'Uvicorn', 'psycopg v3', 'openpyxl',
+      'React 19', 'TypeScript', 'Vite 7', 'React Router', 'Lucide Icons',
+      'PostgreSQL 17.12', 'pgvector 0.8.7', 'Ollama (qwen2.5:3b)',
+      'paraphrase-multilingual-MiniLM-L12-v2', 'Scikit-learn', 'RAG + SQL', 'RBAC'
+    ],
+    githubUrl: 'https://github.com/xuanvu10092004-ai/chatbot_phuc_vu_ban_xe_may',
     privateNote: {
       vi: 'Hệ thống triển khai riêng — có thể liên hệ để xem demo trực tiếp.',
       en: 'Private production deployment — reach out for a live walkthrough.'

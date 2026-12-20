@@ -33,7 +33,7 @@ export const RobotMascot: React.FC<RobotMascotProps> = ({
     <div
       className={`group relative flex shrink-0 flex-col items-center justify-center select-none ${className}`}
     >
-      {/* Ambient Emerald Aura */}
+      {/* Ambient Indigo Aura */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-2 rounded-full bg-brand-500/20 blur-2xl transition-all duration-500 group-hover:scale-110 group-hover:bg-brand-400/30"
@@ -48,18 +48,18 @@ export const RobotMascot: React.FC<RobotMascotProps> = ({
           alt={alt}
           loading="lazy"
           decoding="async"
-          className={`${SIZE_CLASSES[size]} h-auto object-contain drop-shadow-[0_14px_24px_rgba(16,185,129,0.24)] transition-all duration-500 group-hover:drop-shadow-[0_18px_32px_rgba(52,211,153,0.38)]`}
+          className={`${SIZE_CLASSES[size]} h-auto object-contain drop-shadow-[0_14px_24px_rgba(67,56,202,0.24)] transition-all duration-500 group-hover:drop-shadow-[0_18px_32px_rgba(129,140,248,0.38)]`}
         />
       </div>
 
       {/* Synchronized Soft Ground Shadow */}
       <div
         aria-hidden="true"
-        className="animate-shadow-breathe mt-1 h-2.5 w-20 rounded-full bg-emerald-400/20 blur-md"
+        className="animate-shadow-breathe mt-1 h-2.5 w-20 rounded-full bg-brand-400/20 blur-md"
       />
 
       {/* Clean Technical Tag */}
-      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-500/25 bg-[#122420]/90 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-brand-300 shadow-sm backdrop-blur-sm transition-colors duration-300 group-hover:border-brand-400/50 group-hover:text-brand-200">
+      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-500/25 bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-brand-300 shadow-sm backdrop-blur-sm transition-colors duration-300 group-hover:border-brand-400/50 group-hover:text-brand-200">
         <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
         <span>{badgeText}</span>
       </span>

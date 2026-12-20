@@ -94,9 +94,9 @@ const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) =>
         >
           <defs>
             <radialGradient id="orbital-fade" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#10B981" stopOpacity="0.16" />
-              <stop offset="65%" stopColor="#10B981" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+              <stop offset="0%" stopColor="#4338CA" stopOpacity="0.16" />
+              <stop offset="65%" stopColor="#4338CA" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#4338CA" stopOpacity="0" />
             </radialGradient>
           </defs>
 
@@ -106,7 +106,7 @@ const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) =>
             cy="250"
             r="236"
             fill="none"
-            stroke="rgba(16, 185, 129, 0.32)"
+            stroke="rgba(67, 56, 202, 0.32)"
             strokeWidth="1.2"
           />
           <circle
@@ -114,7 +114,7 @@ const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) =>
             cy="250"
             r="192"
             fill="none"
-            stroke="rgba(52, 211, 153, 0.24)"
+            stroke="rgba(129, 140, 248, 0.24)"
             strokeWidth="1"
             strokeDasharray="6 8"
           />
@@ -123,12 +123,12 @@ const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) =>
             cy="250"
             r="134"
             fill="none"
-            stroke="rgba(16, 185, 129, 0.16)"
+            stroke="rgba(67, 56, 202, 0.16)"
             strokeWidth="1"
           />
 
-          <line x1="250" y1="30" x2="250" y2="470" stroke="rgba(16, 185, 129, 0.1)" strokeWidth="1" />
-          <line x1="30" y1="250" x2="470" y2="250" stroke="rgba(16, 185, 129, 0.1)" strokeWidth="1" />
+          <line x1="250" y1="30" x2="250" y2="470" stroke="rgba(67, 56, 202, 0.1)" strokeWidth="1" />
+          <line x1="30" y1="250" x2="470" y2="250" stroke="rgba(67, 56, 202, 0.1)" strokeWidth="1" />
 
           {ticks.map((t) => (
             <line
@@ -137,7 +137,7 @@ const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) =>
               y1={t.y1}
               x2={t.x2}
               y2={t.y2}
-              stroke={t.isMajor ? 'rgba(52, 211, 153, 0.65)' : 'rgba(16, 185, 129, 0.28)'}
+              stroke={t.isMajor ? 'rgba(129, 140, 248, 0.65)' : 'rgba(67, 56, 202, 0.28)'}
               strokeWidth={t.isMajor ? '1.8' : '1'}
             />
           ))}
@@ -460,7 +460,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           1. Centered High-Tech Header
           ================================================================== */}
       <div className="reveal mx-auto mb-8 flex max-w-2xl flex-col items-center text-center sm:mb-10">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/35 bg-brand-500/10 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-wider text-brand-300 shadow-[0_0_24px_-6px_rgba(16,185,129,0.45)] backdrop-blur-md">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/35 bg-brand-500/10 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-wider text-brand-300 shadow-[0_0_24px_-6px_rgba(67,56,202,0.45)] backdrop-blur-md">
           <Sparkles className="h-3.5 w-3.5 text-brand-400" />
           <span>{UI_COPY.projects.pill3d[lang]}</span>
         </div>
@@ -471,11 +471,11 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           <span className="h-px w-7 bg-brand-500/35" />
         </div>
 
-        <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[#F1F5F2] sm:text-4xl">
+        <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
           {UI_COPY.projects.title[lang]}
         </h2>
 
-        <p className="mt-3 text-sm leading-relaxed text-[#A3B8B1] sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
           {UI_COPY.projects.subtitle[lang]}
         </p>
       </div>
@@ -487,7 +487,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         <div
           role="tablist"
           aria-label={lang === 'vi' ? 'Lọc dự án theo danh mục' : 'Filter projects by category'}
-          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-brand-500/25 bg-[#10201D]/80 p-1.5 shadow-lg shadow-black/25 backdrop-blur-md"
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-brand-500/25 bg-[var(--bg-surface)] p-1.5 shadow-lg shadow-black/10 backdrop-blur-md"
         >
           {PROJECT_FILTERS.map((filter) => {
             const isActive = activeFilter === filter.id;
@@ -502,13 +502,13 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-300 sm:text-sm ${
                   isActive
                     ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
-                    : 'text-[#A3B8B1] hover:bg-brand-500/10 hover:text-[#F1F5F2]'
+                    : 'text-[var(--text-secondary)] hover:bg-brand-500/10 hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span>{filter.label[lang]}</span>
                 <span
                   className={`font-mono text-[11px] ${
-                    isActive ? 'text-brand-100' : 'text-[#769188]'
+                    isActive ? 'text-brand-100' : 'text-[var(--text-muted)]'
                   }`}
                 >
                   ({filterCount})
@@ -538,7 +538,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                 rotateBy(-1);
               }}
               aria-label={UI_COPY.projects.prevAria[lang]}
-              className="absolute left-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[#122420]/80 text-[#F1F5F2] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:left-3"
+              className="absolute left-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:left-3"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -550,7 +550,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                 rotateBy(1);
               }}
               aria-label={UI_COPY.projects.nextAria[lang]}
-              className="absolute right-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[#122420]/80 text-[#F1F5F2] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:right-3"
+              className="absolute right-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:right-3"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -681,12 +681,12 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                   }}
                   className={`carousel-3d-card absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl border ${
                     isActive
-                      ? 'border-brand-400/75 bg-gradient-to-b from-[#152B26] via-[#122420] to-[#0E1D1A] shadow-[0_0_48px_-10px_rgba(16,185,129,0.42),0_20px_42px_-16px_rgba(0,0,0,0.75)]'
-                      : 'cursor-pointer border-brand-500/20 bg-[#11221E]/95 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.6)] hover:border-brand-400/45'
+                      ? 'border-brand-400/75 bg-gradient-to-b from-[var(--bg-surface-solid)] via-[var(--bg-surface)] to-[var(--bg-secondary)] shadow-[0_0_48px_-10px_rgba(67,56,202,0.42),0_20px_42px_-16px_rgba(0,0,0,0.75)]'
+                      : 'cursor-pointer border-brand-500/20 bg-[var(--bg-surface-solid)] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.6)] hover:border-brand-400/45'
                   }`}
                 >
                   {/* Top 16:10 Project UI Preview Banner (Pointer-transparent for seamless 3D drag) */}
-                  <div className="relative aspect-[16/10] max-h-[148px] w-full shrink-0 overflow-hidden border-b border-brand-500/20 bg-[#0A1412] sm:max-h-[168px]">
+                  <div className="relative aspect-[16/10] max-h-[148px] w-full shrink-0 overflow-hidden border-b border-brand-500/20 bg-[var(--bg-primary)] sm:max-h-[168px]">
                     {!imgFailed ? (
                       <img
                         src={project.image}
@@ -700,7 +700,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                         className="no-user-drag pointer-events-none h-full w-full select-none object-cover object-top"
                       />
                     ) : (
-                      <div className="pointer-events-none flex h-full w-full select-none flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#0F2923] via-[#122420] to-[#0A1412] p-4 text-center">
+                      <div className="pointer-events-none flex h-full w-full select-none flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[var(--bg-secondary)] via-[var(--bg-surface)] to-[var(--bg-primary)] p-4 text-center">
                         <Layers className="h-7 w-7 text-brand-400/70" />
                         <span className="font-mono text-[11px] font-medium text-brand-300/80">
                           {project.categoryLabel[lang]}
@@ -711,10 +711,10 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                     {/* Smooth Gradient Transition Overlay into Card Content */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#122420] via-[#122420]/45 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg-surface-solid)] via-[var(--bg-surface-solid)] to-transparent"
                     />
 
-                    {/* Subtle Top Emerald Highlight Line on Active Card */}
+                    {/* Subtle top accent line on the active card */}
                     <div
                       aria-hidden="true"
                       className={`pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-brand-400 to-transparent transition-opacity duration-300 ${
@@ -724,7 +724,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
                     {/* Floating Glassmorphism Category & Featured Badges */}
                     <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full border border-brand-400/35 bg-[#0A1412]/75 px-2.5 py-0.5 text-[11px] font-semibold text-brand-300 shadow-sm backdrop-blur-md">
+                      <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 shadow-sm backdrop-blur-md dark:border-brand-400/35 dark:bg-indigo-950/60 dark:text-brand-300">
                         {project.categoryLabel[lang]}
                       </span>
                       {project.featured && (
@@ -736,7 +736,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                     </div>
 
                     {/* Floating Index Tag Top Right */}
-                    <span className="pointer-events-none absolute right-3 top-3 rounded-lg border border-brand-500/25 bg-[#0A1412]/75 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#D1E3DC] backdrop-blur-md">
+                    <span className="pointer-events-none absolute right-3 top-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)] backdrop-blur-md">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                   </div>
@@ -744,11 +744,11 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                   {/* Card Text Content + Actions */}
                   <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                     <div className="flex flex-col gap-2.5">
-                      <h3 className="line-clamp-2 text-[16.5px] font-extrabold leading-snug text-[#F1F5F2] sm:text-[18px]">
+                      <h3 className="line-clamp-2 text-[16.5px] font-extrabold leading-snug text-[var(--text-primary)] sm:text-[18px]">
                         {project.title[lang]}
                       </h3>
 
-                      <p className="line-clamp-2 text-[13px] leading-[1.6] text-[#A3B8B1] sm:text-[13.5px]">
+                      <p className="line-clamp-2 text-[13px] leading-[1.6] text-[var(--text-secondary)] sm:text-[13.5px]">
                         {project.summary[lang]}
                       </p>
 
@@ -757,13 +757,13 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                         {visibleTech.map((tech) => (
                           <li
                             key={tech}
-                            className="rounded-md border border-brand-500/20 bg-[#0D1A17] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#CFE3DC]"
+                            className="rounded-md border border-brand-500/20 bg-[var(--bg-secondary)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--text-secondary)]"
                           >
                             {tech}
                           </li>
                         ))}
                         {extraTechCount > 0 && (
-                          <li className="rounded-md border border-brand-500/20 bg-[#0D1A17] px-2 py-0.5 font-mono text-[10.5px] font-medium text-brand-400">
+                          <li className="rounded-md border border-brand-500/20 bg-[var(--bg-secondary)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-brand-400">
                             +{extraTechCount}
                           </li>
                         )}
@@ -784,7 +784,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                             rotateToRealIndex(idx);
                           }
                         }}
-                        className="group inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-brand-600/25 transition-all hover:bg-brand-500 sm:text-[13px]"
+                        className="group inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_8px_20px_-6px_rgba(67,56,202,0.35)] transition-all hover:from-brand-700 hover:to-brand-700 sm:text-[13px]"
                       >
                         <span>{UI_COPY.projects.viewDetails[lang]}</span>
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -828,7 +828,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                           }}
                           title="GitHub"
                           aria-label={`GitHub — ${project.title[lang]}`}
-                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-brand-500/25 bg-[#0D1A17]/80 px-3 py-2 text-xs font-semibold text-[#D1E3DC] backdrop-blur-md transition-colors hover:border-brand-400/50 hover:text-brand-300"
+                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-brand-500/25 bg-[var(--bg-secondary)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] backdrop-blur-md transition-colors hover:border-brand-400/50 hover:text-brand-300"
                         >
                           {project.liveDemoUrl ? (
                             <Github className="h-4 w-4" />
@@ -840,7 +840,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                           )}
                         </a>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-xl border border-brand-500/20 bg-[#0D1A17]/80 px-2.5 py-2 font-mono text-[11px] font-medium text-[#8BA39B]">
+                        <span className="inline-flex items-center gap-1 rounded-xl border border-brand-500/20 bg-[var(--bg-secondary)] px-2.5 py-2 font-mono text-[11px] font-medium text-[var(--text-muted)]">
                           <Lock className="h-3 w-3 text-brand-400" />
                           <span>{UI_COPY.projects.privateBadge[lang]}</span>
                         </span>
@@ -859,7 +859,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           ================================================================== */}
       <div className="mt-4 flex flex-col items-center gap-3.5 sm:mt-6">
         <p
-          className={`font-mono text-xs text-[#8CA39B] transition-opacity duration-500 ${
+          className={`font-mono text-xs text-[var(--text-muted)] transition-opacity duration-500 ${
             hasInteracted ? 'opacity-50' : 'opacity-90'
           }`}
         >
@@ -875,7 +875,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                 rotateBy(-1);
               }}
               aria-label={UI_COPY.projects.prevAria[lang]}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-500/25 bg-[#122420] text-[#D1E3DC] transition-colors hover:border-brand-400 hover:text-brand-300 sm:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-500/25 bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-brand-400 hover:text-brand-300 sm:hidden"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -901,7 +901,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                   }}
                   className={`h-2.5 rounded-full transition-all duration-300 ${
                     isCurrent
-                      ? 'w-7 bg-brand-400 shadow-[0_0_12px_rgba(52,211,153,0.65)]'
+                      ? 'w-7 bg-brand-400 shadow-[0_0_12px_rgba(129,140,248,0.65)]'
                       : 'w-2.5 bg-brand-500/30 hover:bg-brand-400/60'
                   }`}
                 />
@@ -917,7 +917,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                 rotateBy(1);
               }}
               aria-label={UI_COPY.projects.nextAria[lang]}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-500/25 bg-[#122420] text-[#D1E3DC] transition-colors hover:border-brand-400 hover:text-brand-300 sm:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-500/25 bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-brand-400 hover:text-brand-300 sm:hidden"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

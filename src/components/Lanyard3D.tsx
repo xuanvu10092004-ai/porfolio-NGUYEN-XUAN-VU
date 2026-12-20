@@ -35,9 +35,9 @@ function createStrapTexture(): THREE.CanvasTexture {
 
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 128, 0);
-    grad.addColorStop(0, '#073B31');
-    grad.addColorStop(0.5, '#087F68');
-    grad.addColorStop(1, '#073B31');
+    grad.addColorStop(0, '#312E81');
+    grad.addColorStop(0.5, '#3730A3');
+    grad.addColorStop(1, '#312E81');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -90,7 +90,7 @@ function paintCardFront(
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = 'rgba(8, 127, 104, 0.07)';
+  ctx.fillStyle = 'rgba(67, 56, 202, 0.07)';
   for (let gx = 42; gx < W; gx += 40) {
     for (let gy = 42; gy < H; gy += 40) {
       ctx.beginPath();
@@ -100,38 +100,38 @@ function paintCardFront(
   }
 
   const topGrad = ctx.createLinearGradient(0, 0, W, 0);
-  topGrad.addColorStop(0, '#0F2E27');
-  topGrad.addColorStop(0.55, '#087F68');
-  topGrad.addColorStop(1, '#10B981');
+  topGrad.addColorStop(0, '#312E81');
+  topGrad.addColorStop(0.55, '#3730A3');
+  topGrad.addColorStop(1, '#4338CA');
   ctx.fillStyle = topGrad;
   ctx.fillRect(0, 0, W, 40);
 
-  ctx.strokeStyle = 'rgba(8, 127, 104, 0.32)';
+  ctx.strokeStyle = 'rgba(67, 56, 202, 0.32)';
   ctx.lineWidth = 5;
   drawRoundedRect(ctx, 20, 20, W - 40, H - 40, 44);
   ctx.stroke();
 
-  ctx.fillStyle = '#CBD5D0';
+  ctx.fillStyle = '#CBD5E1';
   drawRoundedRect(ctx, W / 2 - 74, 62, 148, 22, 11);
   ctx.fill();
 
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.font = '800 54px "JetBrains Mono", "Be Vietnam Pro", sans-serif';
-  ctx.fillStyle = '#0B241E';
+  ctx.fillStyle = '#111528';
   ctx.fillText('VUXN', 66, 150);
   const brandWidth = ctx.measureText('VUXN').width;
-  ctx.fillStyle = '#066553';
+  ctx.fillStyle = '#312E81';
   ctx.fillText('.AI', 66 + brandWidth, 150);
 
-  ctx.fillStyle = '#D1FAE8';
-  ctx.strokeStyle = '#087F68';
+  ctx.fillStyle = '#E0E7FF';
+  ctx.strokeStyle = '#3730A3';
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, W - 440, 118, 374, 62, 31);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#064E3B';
+  ctx.fillStyle = '#312E81';
   ctx.font = '700 26px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('CREATOR PASS // 2026', W - 253, 150);
@@ -143,7 +143,7 @@ function paintCardFront(
   const frameR = 42;
 
   ctx.save();
-  ctx.fillStyle = '#E7EFEA';
+  ctx.fillStyle = '#F7F4EE';
   drawRoundedRect(ctx, frameX, frameY, frameW, frameH, frameR);
   ctx.fill();
   ctx.restore();
@@ -163,12 +163,12 @@ function paintCardFront(
     ctx.drawImage(portraitImg, drawX, drawY, drawW, drawH);
   } else {
     const phGrad = ctx.createLinearGradient(frameX, frameY, frameX + frameW, frameY + frameH);
-    phGrad.addColorStop(0, '#ECFDF7');
-    phGrad.addColorStop(1, '#D1FAE8');
+    phGrad.addColorStop(0, '#EEF2FF');
+    phGrad.addColorStop(1, '#E0E7FF');
     ctx.fillStyle = phGrad;
     ctx.fillRect(frameX, frameY, frameW, frameH);
 
-    ctx.fillStyle = '#087F68';
+    ctx.fillStyle = '#3730A3';
     ctx.font = '800 130px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -176,31 +176,31 @@ function paintCardFront(
   }
   ctx.restore();
 
-  ctx.strokeStyle = 'rgba(8, 127, 104, 0.35)';
+  ctx.strokeStyle = 'rgba(67, 56, 202, 0.35)';
   ctx.lineWidth = 5;
   drawRoundedRect(ctx, frameX, frameY, frameW, frameH, frameR);
   ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#0B241E';
+  ctx.fillStyle = '#111528';
   ctx.font = '800 70px "Be Vietnam Pro", sans-serif';
   ctx.fillText(PROFILE_INFO.cardName[lang], 66, 1022);
 
-  ctx.fillStyle = '#066553';
+  ctx.fillStyle = '#312E81';
   ctx.font = '700 40px "Be Vietnam Pro", sans-serif';
   ctx.fillText(PROFILE_INFO.role, 66, 1086);
 
-  ctx.fillStyle = '#059669';
+  ctx.fillStyle = '#E07A5F';
   ctx.beginPath();
   ctx.arc(80, 1144, 11, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#173A32';
+  ctx.fillStyle = '#111528';
   ctx.font = '700 29px "JetBrains Mono", monospace';
   ctx.fillText('AI ENGINEERING · RAG · PGVECTOR', 108, 1154);
 
-  ctx.strokeStyle = 'rgba(8, 127, 104, 0.3)';
+  ctx.strokeStyle = 'rgba(67, 56, 202, 0.3)';
   ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.moveTo(66, 1206);
@@ -211,7 +211,7 @@ function paintCardFront(
   let bx = 66;
   const by = 1248;
   const bh = 90;
-  ctx.fillStyle = '#0B241E';
+  ctx.fillStyle = '#111528';
   for (let i = 0; i < barWidths.length; i++) {
     const bw = barWidths[i];
     if (i % 2 === 0) {
@@ -221,11 +221,11 @@ function paintCardFront(
   }
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#0B241E';
+  ctx.fillStyle = '#111528';
   ctx.font = '800 34px "JetBrains Mono", monospace';
   ctx.fillText('NHA TRANG · VN', W - 66, 1290);
 
-  ctx.fillStyle = '#2B4C43';
+  ctx.fillStyle = '#4B5563';
   ctx.font = '700 27px "JetBrains Mono", monospace';
   ctx.fillText('ID // VUXN-AI-2026', W - 66, 1336);
 }
@@ -261,24 +261,24 @@ function createCardBackTexture(): THREE.CanvasTexture {
     const W = 1024;
     const H = 1440;
 
-    ctx.fillStyle = '#0E2923';
+    ctx.fillStyle = '#151829';
     ctx.fillRect(0, 0, W, H);
 
     const glow = ctx.createRadialGradient(W * 0.78, H * 0.22, 20, W * 0.78, H * 0.22, 620);
-    glow.addColorStop(0, 'rgba(8, 127, 104, 0.42)');
-    glow.addColorStop(1, 'rgba(14, 41, 35, 0)');
+    glow.addColorStop(0, 'rgba(67, 56, 202, 0.42)');
+    glow.addColorStop(1, 'rgba(21, 24, 41, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = '#087F68';
+    ctx.fillStyle = '#3730A3';
     ctx.fillRect(0, 0, W, 36);
 
-    ctx.strokeStyle = 'rgba(167, 243, 212, 0.22)';
+    ctx.strokeStyle = 'rgba(165, 180, 252, 0.22)';
     ctx.lineWidth = 4;
     drawRoundedRect(ctx, 20, 20, W - 40, H - 40, 44);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(167, 243, 212, 0.24)';
+    ctx.fillStyle = 'rgba(165, 180, 252, 0.24)';
     drawRoundedRect(ctx, W / 2 - 74, 58, 148, 24, 12);
     ctx.fill();
 
@@ -288,25 +288,25 @@ function createCardBackTexture(): THREE.CanvasTexture {
     ctx.fillStyle = '#F1F5F2';
     ctx.fillText('VUXN.AI', W / 2, 340);
 
-    ctx.fillStyle = '#34D399';
+    ctx.fillStyle = '#818CF8';
     ctx.font = '600 26px "JetBrains Mono", monospace';
     ctx.fillText('PERSONAL SHOWCASE & COLLABORATION', W / 2, 420);
 
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.38)';
+    ctx.strokeStyle = 'rgba(67, 56, 202, 0.38)';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(220, 495);
     ctx.lineTo(W - 220, 495);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(23, 58, 50, 0.72)';
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.32)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.strokeStyle = 'rgba(67, 56, 202, 0.32)';
     ctx.lineWidth = 2.5;
     drawRoundedRect(ctx, 96, 560, W - 192, 330, 32);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#A3B8B1';
+    ctx.fillStyle = '#CBD5E1';
     ctx.font = '600 24px "JetBrains Mono", monospace';
     ctx.fillText('CORE CAPABILITIES', W / 2, 628);
 
@@ -314,11 +314,11 @@ function createCardBackTexture(): THREE.CanvasTexture {
     ctx.font = '700 34px "Be Vietnam Pro", sans-serif';
     ctx.fillText('RAG · LLM · Computer Vision', W / 2, 718);
 
-    ctx.fillStyle = '#6EE7BC';
+    ctx.fillStyle = '#F28482';
     ctx.font = '600 32px "Be Vietnam Pro", sans-serif';
     ctx.fillText('Full-stack Web Applications', W / 2, 796);
 
-    ctx.fillStyle = '#A3B8B1';
+    ctx.fillStyle = '#CBD5E1';
     ctx.font = '500 24px "JetBrains Mono", monospace';
     ctx.fillText('GITHUB', W / 2, 1020);
 
@@ -326,15 +326,15 @@ function createCardBackTexture(): THREE.CanvasTexture {
     ctx.font = '600 31px "JetBrains Mono", monospace';
     ctx.fillText('github.com/xuanvu10092004-ai', W / 2, 1074);
 
-    ctx.fillStyle = '#A3B8B1';
+    ctx.fillStyle = '#CBD5E1';
     ctx.font = '500 24px "JetBrains Mono", monospace';
     ctx.fillText('CONTACT', W / 2, 1170);
 
-    ctx.fillStyle = '#D1FAE8';
+    ctx.fillStyle = '#E0E7FF';
     ctx.font = '500 28px "JetBrains Mono", monospace';
     ctx.fillText('xuanvu10092004@gmail.com', W / 2, 1222);
 
-    ctx.fillStyle = '#769188';
+    ctx.fillStyle = '#94A3B8';
     ctx.font = '500 22px "JetBrains Mono", monospace';
     ctx.fillText('NHA TRANG · VIETNAM · 2026', W / 2, 1338);
   }
@@ -784,9 +784,9 @@ function LanyardRig({ lang, onFirstInteract, portraitUrl }: LanyardRigProps) {
             <meshStandardMaterial color="#E2E8F0" metalness={0.88} roughness={0.2} />
           </mesh>
 
-          {/* Emerald Strap Fold Tab */}
+          {/* Indigo strap fold tab */}
           <RoundedBox args={[0.25, 0.15, 0.068]} radius={0.02} smoothness={2} position={[0, 0.31, 0]}>
-            <meshStandardMaterial color="#0A4F42" roughness={0.55} metalness={0.05} />
+            <meshStandardMaterial color="#312E81" roughness={0.55} metalness={0.05} />
           </RoundedBox>
         </group>
       </group>
@@ -814,10 +814,10 @@ function FallbackCard2D({ lang }: { lang: Language }) {
       <div className="h-16 w-7 rounded-t-sm bg-gradient-to-b from-brand-800 to-brand-600 shadow-sm" />
       <div className="h-4 w-9 rounded-md border border-brand-500/30 bg-slate-700" />
 
-      <div className="group relative -mt-1 w-[276px] rotate-[2deg] rounded-2xl border border-brand-500/25 bg-[#FBFDFB] p-4 shadow-xl transition-transform duration-500 hover:rotate-0">
+      <div className="group relative -mt-1 w-[276px] rotate-[2deg] rounded-2xl border border-brand-500/25 bg-[var(--bg-surface-solid)] p-4 shadow-xl transition-transform duration-500 hover:rotate-0">
         <div className="mb-3 h-1.5 w-full rounded-full bg-gradient-to-r from-brand-900 via-brand-600 to-brand-500" />
         <div className="mb-3 flex items-center justify-between">
-          <span className="font-mono text-xs font-bold tracking-tight text-[#173A32]">
+          <span className="font-mono text-xs font-bold tracking-tight text-[var(--text-primary)]">
             VUXN<span className="text-brand-600">.AI</span>
           </span>
           <span className="rounded-full border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-brand-700">
@@ -825,7 +825,7 @@ function FallbackCard2D({ lang }: { lang: Language }) {
           </span>
         </div>
 
-        <div className="mb-3.5 aspect-[4/4.3] w-full overflow-hidden rounded-xl border border-brand-600/20 bg-[#E7EFEA]">
+        <div className="mb-3.5 aspect-[4/4.3] w-full overflow-hidden rounded-xl border border-brand-600/20 bg-[var(--bg-secondary)]">
           <img
             src={PROFILE_INFO.portraitPath}
             alt={PROFILE_INFO.name[lang]}
@@ -833,10 +833,10 @@ function FallbackCard2D({ lang }: { lang: Language }) {
           />
         </div>
 
-        <p className="text-base font-extrabold text-[#173A32]">{PROFILE_INFO.cardName[lang]}</p>
+        <p className="text-base font-extrabold text-[var(--text-primary)]">{PROFILE_INFO.cardName[lang]}</p>
         <p className="text-xs font-semibold text-brand-700">{PROFILE_INFO.role}</p>
 
-        <div className="mt-3 flex items-center justify-between border-t border-brand-600/15 pt-2.5 font-mono text-[10px] text-[#60736C]">
+        <div className="mt-3 flex items-center justify-between border-t border-brand-600/15 pt-2.5 font-mono text-[10px] text-[var(--text-secondary)]">
           <span>ID // VUXN-AI-2026</span>
           <span>NHA TRANG · VN</span>
         </div>
@@ -957,8 +957,8 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
           }}
           style={{ width: '100%', height: '100%', touchAction: 'pan-y' }}
         >
-          <ambientLight intensity={0.82} />
-          <directionalLight position={[3, 5, 6]} intensity={0.42} />
+          <ambientLight intensity={1.05} />
+          <directionalLight position={[3, 5, 6]} intensity={0.62} color="#C7D2FE" />
 
           <LanyardRig
             lang={lang}
@@ -976,14 +976,14 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
             />
             <Lightformer
               intensity={1.4}
-              color="#ECFDF7"
+              color="#EEF2FF"
               position={[-3, 1, 3]}
               rotation={[0, 0, Math.PI / 3]}
               scale={[100, 0.15, 1]}
             />
             <Lightformer
               intensity={1.6}
-              color="#D1FAE8"
+              color="#E0E7FF"
               position={[3, 2, 3]}
               rotation={[0, 0, Math.PI / 3]}
               scale={[100, 0.15, 1]}
@@ -1004,7 +1004,7 @@ export const Lanyard3D: React.FC<Lanyard3DProps> = ({ lang }) => {
           hasInteracted ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/25 bg-[#122420]/90 px-3.5 py-1.5 text-xs font-medium text-[#A3B8B1] shadow-sm backdrop-blur-md">
+        <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/25 bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] shadow-sm backdrop-blur-md">
           <Move className="h-3.5 w-3.5 text-brand-400" />
           <span>{UI_COPY.hero.lanyardHint[lang]}</span>
         </div>

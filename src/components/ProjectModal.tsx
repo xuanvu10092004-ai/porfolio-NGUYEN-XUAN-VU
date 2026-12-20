@@ -46,11 +46,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[1200] flex items-center justify-center bg-[#0A1412]/75 p-4 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm sm:p-6"
     >
-      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-brand-500/25 bg-[#122420] p-5 shadow-2xl sm:p-7">
+      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-brand-500/25 bg-[var(--bg-surface)] p-5 shadow-2xl sm:p-7">
         {/* Top Large Preview Image Frame */}
-        <div className="relative mb-5 aspect-[16/9] max-h-[320px] w-full overflow-hidden rounded-2xl border border-brand-500/25 bg-[#0A1412]">
+        <div className="relative mb-5 aspect-[16/9] max-h-[320px] w-full overflow-hidden rounded-2xl border border-brand-500/25 bg-[var(--bg-primary)]">
           {!imgFailed ? (
             <img
               src={project.image}
@@ -60,7 +60,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
               className="no-user-drag h-full w-full object-cover object-top"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0F2923] via-[#122420] to-[#0A1412] p-6 text-center">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[var(--bg-secondary)] via-[var(--bg-surface)] to-[var(--bg-primary)] p-6 text-center">
               <Layers className="h-9 w-9 text-brand-400/70" />
               <span className="font-mono text-xs text-brand-300/80">{project.categoryLabel[lang]}</span>
             </div>
@@ -69,7 +69,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
           {/* Subtle Bottom Vignette & Caption Bar */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0A1412]/90 via-[#0A1412]/35 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)] to-transparent"
           />
 
           {/* Floating Badges on Top Left */}
@@ -80,7 +80,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
                 {UI_COPY.projects.featuredBadge[lang]}
               </span>
             )}
-            <span className="rounded-full border border-brand-400/35 bg-[#0A1412]/75 px-2.5 py-1 text-xs font-semibold text-brand-300 backdrop-blur-md">
+            <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 backdrop-blur-md dark:border-brand-400/35 dark:bg-indigo-950/60 dark:text-brand-300">
               {project.categoryLabel[lang]}
             </span>
           </div>
@@ -90,19 +90,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
             type="button"
             onClick={onClose}
             aria-label={modalCopy.closeAria[lang]}
-            className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-brand-500/30 bg-[#0A1412]/80 text-[#F1F5F2] backdrop-blur-md transition-colors hover:border-brand-400 hover:bg-brand-600 hover:text-white"
+            className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-brand-500/30 bg-[var(--bg-primary)] text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-brand-400 hover:bg-brand-600 hover:text-white"
           >
             <X className="h-[18px] w-[18px]" />
           </button>
 
           {/* Subtle Caption Bottom Left */}
           <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
-            <span className="truncate font-mono text-[11px] font-medium text-[#D1E3DC]/90">
+            <span className="truncate font-mono text-[11px] font-medium text-[var(--text-secondary)]">
               {lang === 'vi' ? 'Giao diện sản phẩm' : 'Interface Preview'} · {project.categoryLabel[lang]}
             </span>
             {project.liveDemoUrl && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--status-border)] bg-[var(--status-bg)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-text)] backdrop-blur-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-dot)]" />
                 Live
               </span>
             )}
@@ -113,7 +113,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
         <div>
           <h3
             id="project-modal-title"
-            className="text-xl font-extrabold leading-snug text-[#F1F5F2] sm:text-2xl"
+            className="text-xl font-extrabold leading-snug text-[var(--text-primary)] sm:text-2xl"
           >
             {project.title[lang]}
           </h3>
@@ -125,7 +125,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
             <h4 className="text-xs font-bold uppercase tracking-wider text-brand-400">
               {modalCopy.problemHeading[lang]}
             </h4>
-            <p className="mt-2 text-sm leading-relaxed text-[#A3B8B1] sm:text-[15px]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
               {project.problem[lang]}
             </p>
           </div>
@@ -134,14 +134,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
             <h4 className="text-xs font-bold uppercase tracking-wider text-brand-400">
               {modalCopy.solutionHeading[lang]}
             </h4>
-            <p className="mt-2 text-sm leading-relaxed text-[#A3B8B1] sm:text-[15px]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
               {project.solution[lang]}
             </p>
             <ul className="mt-3.5 space-y-2">
               {project.highlights[lang].map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 text-sm leading-relaxed text-[#A3B8B1]"
+                  className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
                 >
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />
                   <span>{item}</span>
@@ -158,7 +158,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
               {project.tech.map((t) => (
                 <li
                   key={t}
-                  className="rounded-md border border-brand-500/25 bg-[#10201D] px-2.5 py-1 font-mono text-xs font-medium text-[#A3B8B1]"
+                  className="rounded-md border border-brand-500/25 bg-[var(--bg-secondary)] px-2.5 py-1 font-mono text-xs font-medium text-[var(--text-secondary)]"
                 >
                   {t}
                 </li>
@@ -170,7 +170,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
         {/* Footer */}
         <div className="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-brand-500/20 pt-5">
           {project.privateNote && !project.githubUrl && (
-            <span className="mr-auto text-xs text-[#A3B8B1]">{project.privateNote[lang]}</span>
+            <span className="mr-auto text-xs text-[var(--text-secondary)]">{project.privateNote[lang]}</span>
           )}
 
           {project.githubUrl && (
@@ -180,7 +180,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
                 project.liveDemoUrl
-                  ? 'border border-brand-500/25 bg-[#10201D] text-[#F1F5F2] hover:border-brand-400/50 hover:text-brand-300'
+                  ? 'border border-brand-500/25 bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-brand-400/50 hover:text-brand-300'
                   : 'bg-brand-600 text-white shadow-sm hover:bg-brand-500'
               }`}
             >
