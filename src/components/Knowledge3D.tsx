@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BrainCircuit, ChevronLeft, ChevronRight, Code2, Database, Sigma } from 'lucide-react';
 import { KNOWLEDGE_GROUPS, UI_COPY, type KnowledgeGroup, type Language } from '../data/portfolioData';
+import { RobotMascot } from './RobotMascot';
 
 interface Knowledge3DProps {
   lang: Language;
@@ -258,16 +259,30 @@ export const Knowledge3D: React.FC<Knowledge3DProps> = ({ lang }) => {
       className="mx-auto max-w-[1180px] px-4 sm:px-6"
       style={{ overflowAnchor: 'none' }}
     >
-      {/* Centered Header with generous top clearance below Navbar */}
-      <div className="reveal mb-10 flex flex-col items-center text-center sm:mb-12">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/85 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#4338CA] shadow-sm backdrop-blur-md dark:border-indigo-400/30 dark:bg-[#151829]/85 dark:text-indigo-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#4338CA] dark:bg-indigo-400" />
-          <span>{UI_COPY.knowledge.eyebrow[lang]}</span>
+      {/* Section Header + Reading Robot Mascot (consistent rhythm with all portfolio sections) */}
+      <div className="reveal mb-10 flex flex-col items-start justify-between gap-6 md:mb-12 md:flex-row md:items-end">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+            <span>{UI_COPY.knowledge.eyebrow[lang]}</span>
+            <span className="h-px w-9 bg-brand-500/30" />
+          </div>
+
+          <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
+            {UI_COPY.knowledge.title[lang]}
+          </h2>
+
+          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+            {UI_COPY.knowledge.subtitle[lang]}
+          </p>
         </div>
 
-        <h2 className="mt-2 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl lg:text-[42px]">
-          {UI_COPY.knowledge.title[lang]}
-        </h2>
+        <RobotMascot
+          src="/images/robot-reading.png"
+          alt={lang === 'vi' ? 'Robot AI đọc sách kiến thức chuyên ngành' : 'AI Robot Reading Knowledge Book'}
+          floatVariant="slow"
+          size="md"
+          className="self-end md:self-auto"
+        />
       </div>
 
       {/* Split-Screen Content + 3D Orbital Stage */}
@@ -382,16 +397,6 @@ export const Knowledge3D: React.FC<Knowledge3DProps> = ({ lang }) => {
             onMouseEnter={() => setSectionHover(true)}
             onMouseLeave={() => setSectionHover(false)}
           >
-            {/* Ultra-clean soft radial glow (<= 25% opacity in Light Mode, zero box edge) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-[26%] z-[1] h-[260px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-3xl dark:opacity-55"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(129, 140, 248, 0.55) 0%, rgba(224, 122, 95, 0.18) 48%, transparent 72%)'
-              }}
-            />
-
             {/* Thin Concentric Orbital Ellipses passing smoothly through the cards & fingertip */}
             <svg
               viewBox="0 0 520 240"
@@ -421,7 +426,7 @@ export const Knowledge3D: React.FC<Knowledge3DProps> = ({ lang }) => {
               />
             </svg>
 
-            {/* Enlarged 3D Translucent Crystal Glass AI Hand — anchored flush to bottom-0, fingertip kissing front card */}
+            {/* Enlarged 3D Translucent Crystal Glass AI Hand — clean silhouette, zero outer glow halo */}
             <div
               className="pointer-events-none absolute bottom-0 left-1/2 z-[20] flex -translate-x-1/2 justify-center"
               style={{
@@ -429,17 +434,12 @@ export const Knowledge3D: React.FC<Knowledge3DProps> = ({ lang }) => {
                 WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 100%)'
               }}
             >
-              {/* Fingertip contact glow node connecting index finger to orbit */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-[50.5%] top-[1.5%] z-[22] h-5 w-5 -translate-x-1/2 rounded-full bg-indigo-400/75 blur-md dark:bg-indigo-300/90"
-              />
               <img
                 src="/images/ai-hand.png"
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="no-user-drag h-[320px] w-auto select-none object-contain drop-shadow-[0_12px_24px_rgba(67,56,202,0.14)] md:h-[360px] lg:h-[390px] dark:drop-shadow-[0_0_26px_rgba(129,140,248,0.36)]"
+                className="no-user-drag h-[320px] w-auto select-none object-contain md:h-[360px] lg:h-[390px]"
               />
             </div>
 

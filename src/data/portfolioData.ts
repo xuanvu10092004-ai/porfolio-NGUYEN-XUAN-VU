@@ -31,11 +31,6 @@ export interface ServiceItem {
   icon: 'bot' | 'globe' | 'eye';
 }
 
-export interface WorkflowStep {
-  number: string;
-  title: LocalizedText;
-}
-
 export interface SkillGroup {
   id: string;
   title: LocalizedText;
@@ -43,7 +38,7 @@ export interface SkillGroup {
   skills: string[];
 }
 
-export type ProjectCategoryId = 'all' | 'ai-chatbot' | 'cv-ml' | 'web';
+export type ProjectCategoryId = 'all' | 'ai-chatbot' | 'cv-ml' | 'web' | 'software';
 
 export interface ProjectItem {
   id: string;
@@ -146,7 +141,7 @@ export const UI_COPY = {
   about: {
     eyebrow: { vi: '01. Giới thiệu', en: '01. About' },
     title: {
-      vi: 'Đưa công nghệ AI vào những sản phẩm Web dễ dùng',
+      vi: 'Đưa công nghệ AI vào những sản phẩm web dễ dùng',
       en: 'Turning AI Capabilities into Practical Web Products'
     },
     subtitle: {
@@ -205,11 +200,14 @@ export const UI_COPY = {
     }
   },
   knowledge: {
-    pill: { vi: '3D ORBITAL KNOWLEDGE HUB', en: '3D ORBITAL KNOWLEDGE HUB' },
     eyebrow: { vi: '03. Kiến thức chuyên ngành', en: '03. Academic Knowledge' },
     title: {
-      vi: 'Nền Tảng Kiến Thức Chuyên Ngành',
+      vi: 'Nền tảng kiến thức chuyên ngành',
       en: 'Academic Knowledge & AI Curriculum'
+    },
+    subtitle: {
+      vi: 'Hệ thống học phần cốt lõi về Trí tuệ nhân tạo, Dữ liệu, Toán nền tảng và Kỹ thuật phần mềm được tích lũy bài bản tại giảng đường đại học.',
+      en: 'Core university coursework spanning Artificial Intelligence, Data Science, Foundational Math, and Software Engineering.'
     },
     prevAria: { vi: 'Nhóm kiến thức trước', en: 'Previous knowledge group' },
     nextAria: { vi: 'Nhóm kiến thức tiếp theo', en: 'Next knowledge group' },
@@ -218,55 +216,49 @@ export const UI_COPY = {
       en: '← Click arrows, drag, or select a card to rotate 360° →'
     }
   },
-  services: {
-    eyebrow: { vi: '04. Giải pháp & Lĩnh vực', en: '04. Solutions & Focus' },
-    title: {
-      vi: 'Lĩnh vực triển khai và giá trị mang lại',
-      en: 'Core Capabilities & Practical Delivery'
-    },
-    subtitle: {
-      vi: 'Đồng hành xây dựng các sản phẩm Web và AI ứng dụng, cân bằng giữa độ chính xác kỹ thuật, giao diện chỉn chu và khả năng vận hành lâu dài.',
-      en: 'Partnering to build applied AI systems and modern websites that balance technical reliability, crisp interfaces, and real operational value.'
-    },
-    workflowLabel: { vi: 'Quy trình thực hiện', en: 'Delivery Workflow' },
-    workflowCount: { vi: '04 bước', en: '04 steps' }
-  },
   skills: {
-    eyebrow: { vi: '05. Hệ sinh thái Kỹ năng', en: '05. Tech Ecosystem' },
+    eyebrow: { vi: '04. Hệ sinh thái kỹ năng', en: '04. Tech Ecosystem' },
     title: {
       vi: 'Kỹ năng chuyên môn và công nghệ thực chiến',
       en: 'Core Technical Skills & Stack'
     },
     subtitle: {
-      vi: 'Tập trung vào phát triển ứng dụng AI, xử lý & chuẩn hóa dữ liệu, cơ sở dữ liệu vector và lập trình Web Full-stack.',
+      vi: 'Tập trung vào phát triển ứng dụng AI, xử lý & chuẩn hóa dữ liệu, cơ sở dữ liệu vector và lập trình web full-stack.',
       en: 'Focused on AI application development, data processing & vector databases, and full-stack web software engineering.'
     },
     countSuffix: { vi: 'kỹ năng', en: 'skills' }
   },
-  projects: {
-    pill3d: {
-      vi: 'TRẢI NGHIỆM 3D INTERACTIVE',
-      en: '3D INTERACTIVE SHOWCASE'
-    },
-    eyebrow: { vi: '06. Dự Án Tiêu Biểu', en: '06. Featured Projects' },
+  services: {
+    eyebrow: { vi: '05. Giải pháp & Lĩnh vực', en: '05. Solutions & Focus' },
     title: {
-      vi: 'Dự Án Tiêu Biểu',
+      vi: 'Lĩnh vực triển khai và giá trị mang lại',
+      en: 'Core Capabilities & Practical Delivery'
+    },
+    subtitle: {
+      vi: 'Đồng hành xây dựng các sản phẩm web và AI ứng dụng, cân bằng giữa độ chính xác kỹ thuật, giao diện chỉn chu và khả năng vận hành lâu dài.',
+      en: 'Partnering to build applied AI systems and modern websites that balance technical reliability, crisp interfaces, and real operational value.'
+    }
+  },
+  projects: {
+    eyebrow: { vi: '06. Dự án tiêu biểu', en: '06. Featured Projects' },
+    title: {
+      vi: 'Dự án tiêu biểu',
       en: 'Featured Projects'
     },
     subtitle: {
-      vi: 'Kéo, vuốt hoặc bấm để xoay vòng tròn 3D khám phá các giải pháp AI, Chatbot và Ứng dụng Web thực tiễn.',
-      en: 'Drag, swipe, or click to rotate the 3D carousel and explore applied AI, Chatbot, and Web projects.'
+      vi: 'Kéo, vuốt hoặc bấm chọn thẻ để xoay vòng 3D, khám phá các giải pháp AI, Thị giác máy tính và Ứng dụng web thực tế.',
+      en: 'Drag, swipe, or click to rotate the 3D carousel and explore applied AI, Computer Vision, and Web projects.'
     },
     dragHint: {
-      vi: '← Kéo hoặc click để xoay 360° →',
-      en: '← Drag or click to rotate 360° →'
+      vi: '← Kéo hoặc bấm thẻ để xoay 360° →',
+      en: '← Drag or click cards to rotate 360° →'
     },
     prevAria: { vi: 'Dự án trước', en: 'Previous project' },
     nextAria: { vi: 'Dự án tiếp theo', en: 'Next project' },
-    privateBadge: { vi: 'Private / Demo', en: 'Private / Demo' },
+    privateBadge: { vi: 'Nội bộ / Demo', en: 'Private / Demo' },
     showingPrefix: { vi: 'Hiển thị', en: 'Showing' },
     showingSuffix: { vi: 'dự án', en: 'projects' },
-    featuredBadge: { vi: 'Featured', en: 'Featured' },
+    featuredBadge: { vi: 'Nổi bật', en: 'Featured' },
     featuredHighlightsTitle: { vi: 'Điểm nhấn kỹ thuật', en: 'Architecture Highlights' },
     featuredFooterLeft: { vi: 'Hệ thống AI Full-stack', en: 'Full-stack AI System' },
     featuredFooterStatus: { vi: 'Sẵn sàng vận hành', en: 'Production-Ready' },
@@ -317,8 +309,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'about', label: { vi: 'Giới thiệu', en: 'About' }, code: '01' },
   { id: 'experience', label: { vi: 'Kinh nghiệm', en: 'Experience' }, code: '02' },
   { id: 'knowledge', label: { vi: 'Kiến thức', en: 'Knowledge' }, code: '03' },
-  { id: 'services', label: { vi: 'Lĩnh vực', en: 'Solutions' }, code: '04' },
-  { id: 'skills', label: { vi: 'Kỹ năng', en: 'Skills' }, code: '05' },
+  { id: 'skills', label: { vi: 'Kỹ năng', en: 'Skills' }, code: '04' },
+  { id: 'services', label: { vi: 'Lĩnh vực', en: 'Solutions' }, code: '05' },
   { id: 'projects', label: { vi: 'Dự án', en: 'Projects' }, code: '06' },
   { id: 'contact', label: { vi: 'Liên hệ', en: 'Contact' }, code: '07' }
 ];
@@ -338,8 +330,8 @@ export const KNOWLEDGE_GROUPS: KnowledgeGroup[] = [
       { name: { vi: 'Học máy & Khai phá dữ liệu', en: 'Machine Learning & Data Mining' }, description: { vi: 'Học có giám sát (Regression, Decision Tree, Random Forest, SVM, KNN, Naive Bayes), học không giám sát (K-Means, PCA), khai phá luật kết hợp và đánh giá mô hình (Cross-Validation, F1, ROC-AUC).', en: 'Supervised learning (Regression, Trees, Random Forest, SVM, KNN, Naive Bayes), unsupervised learning (K-Means, PCA), association rules, and evaluation (Cross-Validation, F1, ROC-AUC).' } },
       { name: { vi: 'Học sâu 1', en: 'Deep Learning 1' }, description: { vi: 'Mạng nơ-ron đa tầng (MLP), lan truyền ngược (Backpropagation), hàm kích hoạt/mất mát, tối ưu hóa (SGD, Adam), chống overfitting (Dropout, BatchNorm, L1/L2) và mạng tích chập (CNN).', en: 'Multi-layer Perceptrons (MLP), Backpropagation, activation/loss functions, optimizers (SGD, Adam), regularization (Dropout, BatchNorm, L1/L2), and Convolutional Neural Networks (CNN).' } },
       { name: { vi: 'Học sâu 2', en: 'Deep Learning 2' }, description: { vi: 'Mạng xử lý chuỗi (RNN, LSTM, GRU), cơ chế Attention & kiến trúc Transformer, Transfer Learning, nhận diện & phân đoạn ảnh (Object Detection, Segmentation) và mô hình sinh cơ bản.', en: 'Sequence models (RNN, LSTM, GRU), Attention & Transformers, Transfer Learning, advanced vision (Object Detection, Segmentation), and generative model fundamentals.' } },
-      { name: { vi: 'Special Topics in AI & Data Science', en: 'Special Topics in AI & Data Science' }, description: { vi: 'Chuyên đề AI & Khoa học dữ liệu hiện đại, đánh giá độ tin cậy, đạo đức AI và kiến trúc hệ thống AI thế hệ mới.', en: 'Modern AI paradigms, model reliability, AI ethics, and contemporary intelligent system architectures.' } },
-      { name: { vi: 'Emerging Technologies', en: 'Emerging Technologies' }, description: { vi: 'Cập nhật xu hướng công nghệ mới nổi và cách kết hợp nền tảng công nghệ hiện đại vào bài toán thực tiễn.', en: 'Tracking emerging computing trends and integrating modern technological paradigms.' } }
+      { name: { vi: 'Chuyên đề AI & Khoa học dữ liệu', en: 'Special Topics in AI & Data Science' }, description: { vi: 'Chuyên đề AI & Khoa học dữ liệu hiện đại, đánh giá độ tin cậy, đạo đức AI và kiến trúc hệ thống AI thế hệ mới.', en: 'Modern AI paradigms, model reliability, AI ethics, and contemporary intelligent system architectures.' } },
+      { name: { vi: 'Công nghệ mới nổi', en: 'Emerging Technologies' }, description: { vi: 'Cập nhật xu hướng công nghệ mới nổi và cách kết hợp nền tảng công nghệ hiện đại vào bài toán thực tiễn.', en: 'Tracking emerging computing trends and integrating modern technological paradigms.' } }
     ],
     footerBadge: { vi: '06 Học phần chuyên sâu · Search · ML · CNN · RNN · Transformer', en: '06 Core Courses · Search · ML · CNN · RNN · Transformer' },
     tags: ['AI & Search', 'Machine Learning', 'Deep Learning'],
@@ -387,7 +379,7 @@ export const KNOWLEDGE_GROUPS: KnowledgeGroup[] = [
       { name: { vi: 'Lập trình Python', en: 'Python Programming' }, description: { vi: 'Cú pháp cốt lõi, cấu trúc điều khiển, hàm, xử lý tệp tin & ngoại lệ, lập trình hàm cơ bản và tổ chức cấu trúc module/package sạch sẽ.', en: 'Core syntax, control flow, functions, file & exception handling, functional basics, and clean module/package architecture.' } },
       { name: { vi: 'Cấu trúc dữ liệu & Giải thuật', en: 'Data Structures & Algorithms' }, description: { vi: 'Phân tích độ phức tạp (Big-O), mảng, danh sách liên kết, Stack/Queue, cây nhị phân tìm kiếm (BST), Hash Table, đồ thị, sắp xếp/tìm kiếm, đệ quy và quy hoạch động.', en: 'Big-O complexity analysis, arrays, linked lists, stacks/queues, Binary Search Trees (BST), hash tables, graphs, sorting/searching, recursion, and dynamic programming.' } },
       { name: { vi: 'Lập trình hướng đối tượng (OOP)', en: 'Object-Oriented Programming (OOP)' }, description: { vi: 'Bốn tính chất cốt lõi (Đóng gói, Kế thừa, Đa hình, Trừu tượng), thiết kế Class/Interface và tư duy tổ chức mã nguồn dễ mở rộng.', en: 'Encapsulation, Inheritance, Polymorphism, Abstraction, clean class/interface modeling, and maintainable code design.' } },
-      { name: { vi: 'Software Engineering', en: 'Software Engineering' }, description: { vi: 'Vòng đời phát triển phần mềm (SDLC), quy trình Agile/Scrum, phân tích yêu cầu & biểu đồ UML, kiểm thử phần mềm và quản lý mã nguồn với Git.', en: 'Software Development Life Cycle (SDLC), Agile/Scrum practices, requirement analysis & UML modeling, software testing, and Git version control.' } },
+      { name: { vi: 'Kỹ thuật phần mềm', en: 'Software Engineering' }, description: { vi: 'Vòng đời phát triển phần mềm (SDLC), quy trình Agile/Scrum, phân tích yêu cầu & biểu đồ UML, kiểm thử phần mềm và quản lý mã nguồn với Git.', en: 'Software Development Life Cycle (SDLC), Agile/Scrum practices, requirement analysis & UML modeling, software testing, and Git version control.' } },
       { name: { vi: 'Công nghệ Web', en: 'Web Technologies' }, description: { vi: 'Giao thức HTTP/HTTPS, kiến trúc Client–Server, thao tác DOM, HTML5/CSS3/JavaScript, thiết kế Responsive và giao tiếp RESTful API.', en: 'HTTP/HTTPS, Client–Server architecture, DOM manipulation, HTML5/CSS3/JavaScript, responsive UI design, and RESTful API communication.' } }
     ],
     footerBadge: { vi: '05 Học phần nền tảng · Python · DSA · OOP · SDLC · Web', en: '05 Core Courses · Python · DSA · OOP · SDLC · Web' },
@@ -401,7 +393,7 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'gravity-global',
     role: {
-      vi: 'Cộng tác viên QC & Hỗ trợ Nội dung (QC & Content Operations Support)',
+      vi: 'Cộng tác viên QC & Hỗ trợ nội dung',
       en: 'QC & Content Operations Support'
     },
     company: {
@@ -429,7 +421,7 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'sweetsoft',
     role: {
-      vi: 'Thực tập sinh Phát triển Ứng dụng AI (AI Application Developer Intern)',
+      vi: 'Thực tập sinh Phát triển ứng dụng AI',
       en: 'AI Application Developer Intern'
     },
     company: {
@@ -500,18 +492,11 @@ export const SERVICES: ServiceItem[] = [
   }
 ];
 
-export const WORKFLOW_STEPS: WorkflowStep[] = [
-  { number: '01', title: { vi: 'Phân tích bài toán', en: 'Problem Discovery' } },
-  { number: '02', title: { vi: 'Thiết kế kiến trúc & UI', en: 'Architecture & UI Design' } },
-  { number: '03', title: { vi: 'Lập trình & Tích hợp', en: 'Build & Integration' } },
-  { number: '04', title: { vi: 'Triển khai & Tối ưu', en: 'Deploy & Optimize' } }
-];
-
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'ai-app-dev',
     title: {
-      vi: 'Phát triển Ứng dụng AI (AI Application Development)',
+      vi: 'Phát triển ứng dụng AI',
       en: 'AI Application Development'
     },
     icon: 'cpu',
@@ -528,7 +513,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'data-database',
     title: {
-      vi: 'Dữ liệu & Cơ sở dữ liệu (Data & Database)',
+      vi: 'Dữ liệu & Cơ sở dữ liệu',
       en: 'Data & Database'
     },
     icon: 'database',
@@ -545,7 +530,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'web-software-dev',
     title: {
-      vi: 'Phát triển Web & Phần mềm (Web & Software Development)',
+      vi: 'Phát triển Web & Phần mềm',
       en: 'Web & Software Development'
     },
     icon: 'layout',
@@ -564,8 +549,9 @@ export const SKILL_GROUPS: SkillGroup[] = [
 export const PROJECT_FILTERS: { id: ProjectCategoryId; label: LocalizedText }[] = [
   { id: 'all', label: { vi: 'Tất cả', en: 'All' } },
   { id: 'ai-chatbot', label: { vi: 'AI & Chatbot', en: 'AI & Chatbot' } },
-  { id: 'cv-ml', label: { vi: 'Computer Vision & ML', en: 'Computer Vision & ML' } },
-  { id: 'web', label: { vi: 'Web Development', en: 'Web Development' } }
+  { id: 'cv-ml', label: { vi: 'Thị giác & Học máy', en: 'Computer Vision & ML' } },
+  { id: 'web', label: { vi: 'Phát triển Web', en: 'Web Development' } },
+  { id: 'software', label: { vi: 'Phần mềm & Giải thuật', en: 'Software & Algorithms' } }
 ];
 
 export const PROJECTS: ProjectItem[] = [
@@ -801,6 +787,120 @@ export const PROJECTS: ProjectItem[] = [
     tech: ['HTML5', 'CSS3', 'JavaScript', 'Landing Page', 'Vercel'],
     githubUrl: 'https://github.com/xuanvu10092004-ai/toa_nha_BDS',
     liveDemoUrl: 'https://toanhabds.vercel.app/'
+  },
+  {
+    id: 'hand-gesture-control',
+    title: {
+      vi: 'Hand Gesture Control – Điều Khiển Đa Phương Tiện Bằng Cử Chỉ Tay',
+      en: 'Hand Gesture Control – Webcam Media Controller'
+    },
+    category: 'cv-ml',
+    categoryLabel: { vi: 'Computer Vision', en: 'Computer Vision' },
+    image: '/images/projects/hand-gesture-control.png',
+    summary: {
+      vi: 'Ứng dụng Python nhận diện cử chỉ một bàn tay qua webcam bằng MediaPipe HandLandmarker (21 landmarks) để điều khiển âm lượng và phát/tạm dừng theo thời gian thực, không cần dataset riêng.',
+      en: 'Real-time Python application detecting single-hand gestures via MediaPipe HandLandmarker (21 landmarks) to control system volume and media playback without requiring a custom dataset.'
+    },
+    problem: {
+      vi: 'Cần một công cụ điều khiển đa phương tiện không chạm qua webcam chạy nhẹ trực tiếp trên CPU Windows, không phụ thuộc dataset huấn luyện riêng và tránh lỗi gửi lặp phím liên tục.',
+      en: 'Need a touchless webcam media controller that runs lightly on Windows CPU without a custom training dataset while preventing repeated key-press triggers.'
+    },
+    solution: {
+      vi: 'Kết hợp MediaPipe HandLandmarker (chế độ VIDEO, nạp model qua model_asset_buffer bytes), phân loại cử chỉ bằng quy tắc hình học tọa độ pixel và math.hypot, kết hợp PyAutoGUI có cooldown và kiểm tra cạnh chuyển cử chỉ.',
+      en: 'Combines MediaPipe HandLandmarker (VIDEO mode, loaded via model_asset_buffer bytes), pixel-coordinate geometric rules with math.hypot, and PyAutoGUI automation with cooldowns and gesture-edge detection.'
+    },
+    highlights: {
+      vi: [
+        'Kiến trúc MediaPipe Tasks API (VIDEO mode): Sử dụng HandLandmarker (1 bàn tay, 21 landmarks) với timestamp tăng đơn điệu từ time.monotonic_ns(). Nạp hand_landmarker.task qua model_asset_buffer (bytes) để tránh lỗi đường dẫn Unicode tiếng Việt trên Windows.',
+        'Phân loại cử chỉ không cần dataset: Suy luận trực tiếp trên CPU từ model pretrained kết hợp quy tắc hình học tọa độ pixel và khoảng cách Euclid (math.hypot) giữa đầu ngón cái (landmark 4) và ngón trỏ (landmark 8).',
+        'Điều khiển đa phương tiện & chống lặp lệnh: Hỗ trợ tăng/giảm âm lượng (distance > 120px / < 40px, cooldown 0.15s), Play/Pause (giơ ngón trỏ + giữa [0, 1, 1, 0, 0], cooldown 1.0s) và Mute/Unmute (nắm tay, cooldown 1.0s) qua PyAutoGUI, kèm kiểm tra cạnh chuyển cử chỉ.',
+        'Hiển thị HUD trực quan: Vẽ trực tiếp bộ xương 21 khớp lên khung hình lật gương cùng chỉ số FPS, loại bàn tay, cử chỉ hiện tại và trạng thái lệnh; cấu trúc gọn gồm main.py và hand_detector.py.'
+      ],
+      en: [
+        'MediaPipe Tasks API (VIDEO Mode): Uses HandLandmarker (1 hand, 21 landmarks) with strictly monotonic timestamps from time.monotonic_ns(), loading hand_landmarker.task via model_asset_buffer to prevent Unicode path issues on Windows.',
+        'Dataset-Free Geometric Classification: Runs lightweight CPU inference on pretrained landmarks using pixel-coordinate finger-state rules and Euclidean distance (math.hypot) between thumb tip (4) and index tip (8).',
+        'Media Automation & Anti-Repeat Cooldowns: Sends volumeup (> 120px), volumedown (< 40px, 0.15s cooldown), playpause (index + middle fingers, 1.0s cooldown), and volumemute (closed fist, 1.0s cooldown) via PyAutoGUI with gesture-edge detection.',
+        'Real-Time OpenCV HUD: Renders the 21-point hand skeleton on mirrored webcam frames alongside live FPS, detected gesture, and command status in a clean modular structure (main.py, hand_detector.py).'
+      ]
+    },
+    tech: ['Python', 'OpenCV', 'MediaPipe Tasks', 'PyAutoGUI', '21 Landmarks'],
+    githubUrl: 'https://github.com/xuanvu10092004-ai/Ung-dung-Python-nhan-dien-cu-chi-mot-ban-tay-qua-webcam'
+  },
+  {
+    id: 'drowsiness-posture',
+    title: {
+      vi: 'Phát Hiện Buồn Ngủ & Nhắc Tư Thế Ngồi Thời Gian Thực',
+      en: 'Real-Time Drowsiness & Posture Alert System'
+    },
+    category: 'cv-ml',
+    categoryLabel: { vi: 'Computer Vision', en: 'Computer Vision' },
+    image: '/images/projects/drowsiness-posture.png',
+    summary: {
+      vi: 'Ứng dụng Python dùng webcam và MediaPipe Face Landmarker tính các chỉ số EAR, MAR, góc nghiêng và tỷ lệ gục đầu để cảnh báo buồn ngủ và tư thế ngồi sai cục bộ trên máy.',
+      en: 'Local Python webcam app powered by MediaPipe Face Landmarker that computes EAR, MAR, head tilt, and head droop ratios to detect fatigue signs and poor sitting posture.'
+    },
+    problem: {
+      vi: 'Người học tập và làm việc lâu trước máy tính dễ rơi vào trạng thái buồn ngủ hoặc ngồi lệch/gục đầu; cần hệ thống cảnh báo thời gian thực hoạt động hoàn toàn cục bộ, bảo mật và không báo nhầm khi chớp mắt.',
+      en: 'Users working long hours at a desk are prone to fatigue and poor posture; a real-time alert system is needed that runs strictly on-device without false alarms from normal blinking.'
+    },
+    solution: {
+      vi: 'Sử dụng MediaPipe FaceLandmarker (chế độ VIDEO) tính bộ chỉ số EAR, MAR, góc nghiêng mắt và tỷ lệ gục đầu, kết hợp bộ đếm thời gian duy trì, ưu tiên cảnh báo và âm thanh winsound.Beep() đa luồng.',
+      en: 'Uses MediaPipe FaceLandmarker (VIDEO mode) to compute EAR, MAR, eye-line tilt, and head droop ratios with continuous-duration timers, alert priority, and threaded winsound.Beep() notifications.'
+    },
+    highlights: {
+      vi: [
+        'MediaPipe Face Landmarker & Xử lý cục bộ bảo mật: Dùng FaceLandmarker (Tasks API, chế độ VIDEO, 1 khuôn mặt), nạp face_landmarker.task qua model_asset_buffer tránh lỗi đường dẫn tiếng Việt. Toàn bộ khung hình xử lý trực tiếp trên máy, không ghi video hay gửi lên máy chủ.',
+        'Bộ chỉ số hình học chuẩn hóa (metrics.py): Tính EAR (Eye Aspect Ratio trung bình 2 mắt từ 6 điểm/mắt), MAR (Mouth Aspect Ratio từ landmark 13, 14, 78, 308), góc nghiêng đầu qua hai khóe mắt ngoài và tỷ lệ gục đầu dựa trên vị trí chóp mũi so với trục mắt–cằm.',
+        'Hệ thống ngưỡng, thời gian giữ & cảnh báo ưu tiên: Tránh báo nhầm khi chớp mắt nhanh bằng bộ đếm liên tục (DROWSY: EAR < 0.22 trong 2.0s; YAWNING: MAR > 0.60 trong 1.0s; BAD POSTURE: nghiêng > 25° hoặc gục > 0.62 trong 2.5s), ưu tiên DROWSY > YAWNING > BAD POSTURE.',
+        'HUD trực quan & âm thanh đa luồng: Hiển thị chỉ số thời gian thực, thanh tiến độ EAR và phát âm thanh cảnh báo qua winsound.Beep() ở luồng riêng (cooldown 3.0s) để không gây giật hình; tách rõ 3 module main.py, face_detector.py, metrics.py.'
+      ],
+      en: [
+        'Local MediaPipe Face Landmarker Pipeline: Runs FaceLandmarker (RunningMode.VIDEO, single face) loaded via model_asset_buffer for Unicode path safety on Windows. Processes all frames strictly on-device with no video recording or cloud upload.',
+        'Normalized Geometric Metrics (metrics.py): Computes average 6-point EAR (Eye Aspect Ratio), MAR (Mouth Aspect Ratio), eye-line head tilt angle, and normalized nose-to-chin head droop ratio without requiring a custom dataset.',
+        'Sustained Thresholds & Priority Alerts: Filters brief blinks using continuous timers (DROWSY: EAR < 0.22 for 2.0s; YAWNING: MAR > 0.60 for 1.0s; BAD POSTURE: tilt > 25° or droop > 0.62 for 2.5s) with DROWSY > YAWNING > BAD POSTURE priority.',
+        'Non-Blocking Audio & Live HUD: Renders eye/mouth contours, metrics, and an EAR duration progress bar on OpenCV HUD while triggering threaded winsound.Beep() alerts (3.0s cooldown) across clean modules (main.py, face_detector.py, metrics.py).'
+      ]
+    },
+    tech: ['Python', 'OpenCV', 'MediaPipe FaceLandmarker', 'NumPy', 'EAR / MAR'],
+    githubUrl: 'https://github.com/xuanvu10092004-ai/Phat-hien-buon-ngu-va-nhac-tu-the-ngoi'
+  },
+  {
+    id: 'smart-hospital-csharp',
+    title: {
+      vi: 'Hệ Thống Quản Lý Bệnh Viện Thông Minh (C# DSA)',
+      en: 'Smart Hospital Management System (C# DSA)'
+    },
+    category: 'software',
+    categoryLabel: { vi: 'Software & Algorithms', en: 'Software & Algorithms' },
+    image: '/images/projects/smart-hospital-csharp.png',
+    summary: {
+      vi: 'Ứng dụng Console C# (.NET) mô phỏng quản lý bệnh viện thông minh, tự cài đặt 100% cấu trúc dữ liệu và thuật toán nâng cao (BST, Queue, Stack, Dijkstra, Prim MST) không dùng thư viện ngoài.',
+      en: 'C# (.NET) Console application simulating hospital operations with 100% custom-implemented data structures and graph algorithms (BST, Queue, Stack, Dijkstra, Prim MST) using zero external libraries.'
+    },
+    problem: {
+      vi: 'Cần mô phỏng trọn vẹn nghiệp vụ quản lý hồ sơ bệnh nhân, hàng đợi khám, lịch sử khám, tìm kiếm trên dữ liệu lớn và tối ưu đường đi/mạng nội bộ 30 khoa bệnh viện bằng cấu trúc dữ liệu và giải thuật tự cài đặt.',
+      en: 'Needed a complete simulation of patient records, examination queues, visit history, large-scale search, and 30-department path/network optimization built entirely with custom data structures and algorithms.'
+    },
+    solution: {
+      vi: 'Xây dựng ứng dụng Console C# (.NET SDK 6.0+) phân tầng rõ ràng, tự cài đặt BST, Queue FIFO, Stack LIFO, Quick Sort, Binary Search cùng đồ thị Ma trận kề 30×30 chạy Dijkstra và Prim MST, lưu trữ tệp TXT.',
+      en: 'Built a cleanly layered C# (.NET SDK 6.0+) console application implementing BST, FIFO Queue, LIFO Stack, Quick Sort, Binary Search, and a 30×30 adjacency matrix running Dijkstra and Prim MST with TXT persistence.'
+    },
+    highlights: {
+      vi: [
+        'Tự cài đặt cấu trúc dữ liệu cốt lõi (Zero external libraries): Xây dựng hoàn toàn bằng C# thuần gồm BST (BST.cs) quản lý hồ sơ bệnh nhân (Insert/Search/Delete/Print), Queue FIFO (Queue.cs) quản lý hàng đợi khám bệnh và Stack LIFO (Stack.cs) lưu lịch sử khám gần nhất.',
+        'Sắp xếp, tìm kiếm & kiểm thử dữ liệu lớn: Cài đặt Quick Sort (Sorting.cs theo thời gian đăng ký và theo ID) kết hợp Binary Search (Searching.cs) tra cứu nhanh theo mã bệnh nhân; tích hợp chức năng sinh ngẫu nhiên 5.000 bệnh nhân lưu trữ qua tệp patients.txt (FileManager.cs).',
+        'Thuật toán đồ thị trên 30 khoa bệnh viện: Biểu diễn sơ đồ bệnh viện bằng Ma trận kề 30×30 (GraphManager.cs, đọc từ graph.txt hoặc sinh ngẫu nhiên), áp dụng Dijkstra tìm đường ngắn nhất giữa các khoa và Prim MST thiết kế cây khung nhỏ nhất kết nối mạng nội bộ 30 khoa.',
+        'Kiến trúc phân tầng sạch sẽ: Tổ chức mã nguồn rõ ràng theo chức năng (Models/Patiens.cs, DataStructures/, Algorithms/, Hospital/HospitalSystem.cs, Program.cs), vận hành nhẹ trên .NET SDK 6.0+ không phụ thuộc cơ sở dữ liệu ngoài.'
+      ],
+      en: [
+        'From-Scratch Core Data Structures: Implemented natively in C# without external libraries — Binary Search Tree (BST.cs) for patient records, FIFO Queue (Queue.cs) for examination queues, and LIFO Stack (Stack.cs) for recent visit history.',
+        'Sorting, Searching & Scale Testing: Implements Quick Sort (by registration time and ID) and Binary Search by ID, backed by TXT persistence (patients.txt) and a built-in generator producing 5,000 random patient records.',
+        "30-Department Hospital Graph Algorithms: Models a 30×30 adjacency matrix (GraphManager.cs, loaded from graph.txt or auto-generated) running Dijkstra's algorithm for shortest paths across departments and Prim's MST for optimal internal network layout.",
+        'Clean Modular Architecture: Separates Models, DataStructures, Algorithms, HospitalSystem (CRUD), and FileManager cleanly on .NET SDK 6.0+.'
+      ]
+    },
+    tech: ['C# (.NET)', 'BST / Queue / Stack', 'Dijkstra & Prim MST', 'Quick Sort', 'Binary Search'],
+    githubUrl: 'https://github.com/xuanvu10092004-ai/HE-THONG-QUAN-LY-BENH-VIEN-THONG-MINH/tree/main'
   }
 ];
 

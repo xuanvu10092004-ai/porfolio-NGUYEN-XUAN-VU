@@ -3,7 +3,6 @@ import React from 'react';
 interface RobotMascotProps {
   src: string;
   alt: string;
-  badgeText: string;
   floatVariant?: 'default' | 'slow' | 'delayed';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
@@ -24,7 +23,6 @@ const FLOAT_CLASSES: Record<'default' | 'slow' | 'delayed', string> = {
 export const RobotMascot: React.FC<RobotMascotProps> = ({
   src,
   alt,
-  badgeText,
   floatVariant = 'default',
   size = 'md',
   className = ''
@@ -57,12 +55,6 @@ export const RobotMascot: React.FC<RobotMascotProps> = ({
         aria-hidden="true"
         className="animate-shadow-breathe mt-1 h-2.5 w-20 rounded-full bg-brand-400/20 blur-md"
       />
-
-      {/* Clean Technical Tag */}
-      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-500/25 bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-brand-300 shadow-sm backdrop-blur-sm transition-colors duration-300 group-hover:border-brand-400/50 group-hover:text-brand-200">
-        <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
-        <span>{badgeText}</span>
-      </span>
     </div>
   );
 };

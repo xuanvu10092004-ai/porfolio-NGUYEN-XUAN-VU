@@ -27,10 +27,10 @@ import {
   EXPERIENCES,
   NAV_ITEMS,
   PROFILE_INFO,
+  PROJECTS,
   SERVICES,
   SKILL_GROUPS,
   UI_COPY,
-  WORKFLOW_STEPS,
   type Language,
   type ProjectItem
 } from './data/portfolioData';
@@ -41,7 +41,7 @@ import { ProjectCarousel3D } from './components/ProjectCarousel3D';
 import { ProjectModal } from './components/ProjectModal';
 import { RobotMascot } from './components/RobotMascot';
 import { SpotlightCard } from './components/SpotlightCard';
-import { useTheme } from './useTheme';
+import { useTheme } from './hooks/useTheme';
 
 function getServiceIcon(icon: 'bot' | 'globe' | 'eye') {
   switch (icon) {
@@ -96,7 +96,7 @@ export function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  const [projectCountDisplay, setProjectCountDisplay] = useState(6);
+  const [projectCountDisplay, setProjectCountDisplay] = useState(PROJECTS.length);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -117,11 +117,11 @@ export function App() {
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      setProjectCountDisplay(6);
+      setProjectCountDisplay(PROJECTS.length);
       return undefined;
     }
 
-    const target = 6;
+    const target = PROJECTS.length;
     const duration = 900;
     const start = performance.now();
     let rafId = 0;
@@ -362,11 +362,11 @@ export function App() {
         {/* ================================================================
             01. ABOUT SECTION (Bento Grid 3 Blocks + Career Focus + Drone Mascot)
             ================================================================ */}
-        <section id="about" className="scroll-mt-20 py-20 lg:py-24">
+        <section id="about" className="scroll-mt-28 py-20 lg:py-24">
           <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
             <div className="reveal mb-10 flex flex-col items-start justify-between gap-6 md:mb-12 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
+                <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                   <span>{UI_COPY.about.eyebrow[lang]}</span>
                   <span className="h-px w-9 bg-brand-500/30" />
                 </div>
@@ -380,8 +380,7 @@ export function App() {
 
               <RobotMascot
                 src="/images/robot-drone.png"
-                alt="AI Assistant Drone Robot"
-                badgeText="AI · SYSTEMS"
+                alt={lang === 'vi' ? 'Robot trợ lý AI' : 'AI Assistant Drone Robot'}
                 floatVariant="slow"
                 size="md"
                 className="self-end md:self-auto"
@@ -392,7 +391,7 @@ export function App() {
               {/* Main Large Bento Block */}
               <SpotlightCard className="reveal flex flex-col justify-between rounded-2xl p-6 sm:p-8 lg:col-span-7 lg:row-span-2">
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-300">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-300">
                     <Terminal className="h-3.5 w-3.5" />
                     {UI_COPY.about.mainTag[lang]}
                   </span>
@@ -412,11 +411,11 @@ export function App() {
 
                 <div className="mt-6 grid grid-cols-1 gap-3 border-t border-brand-500/20 pt-5 sm:grid-cols-2">
                   <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500 dark:text-brand-400" />
                     <span>{UI_COPY.about.highlight1[lang]}</span>
                   </div>
                   <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500 dark:text-brand-400" />
                     <span>{UI_COPY.about.highlight2[lang]}</span>
                   </div>
                 </div>
@@ -424,7 +423,7 @@ export function App() {
 
               {/* Side Bento Block 2: Career Focus */}
               <SpotlightCard className="reveal flex flex-col gap-4 rounded-2xl p-6 sm:p-7 lg:col-span-5">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-300">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-300">
                   <Compass className="h-3.5 w-3.5" />
                   {UI_COPY.about.careerTag[lang]}
                 </span>
@@ -438,13 +437,13 @@ export function App() {
 
               {/* Side Bento Block 3: Recognition & Gemini Certificate */}
               <SpotlightCard className="reveal flex flex-col gap-4 rounded-2xl p-6 sm:p-7 lg:col-span-5">
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-300">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-300">
                   <Award className="h-3.5 w-3.5" />
                   {UI_COPY.about.styleTag[lang]}
                 </span>
 
                 <div className="flex items-center gap-3 rounded-xl border border-brand-500/20 bg-[var(--bg-secondary)] p-3.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-400">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-600 dark:text-brand-400">
                     <GraduationCap className="h-5 w-5" />
                   </span>
                   <div>
@@ -468,21 +467,31 @@ export function App() {
         </section>
 
         {/* ================================================================
-            02. WORK EXPERIENCE SECTION (Vertical Timeline: Oldest -> Newest)
+            02. WORK EXPERIENCE SECTION (Timeline: Oldest -> Newest + Mascot)
             ================================================================ */}
-        <section id="experience" className="scroll-mt-20 py-20 lg:py-24">
+        <section id="experience" className="scroll-mt-28 py-20 lg:py-24">
           <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
-            <div className="reveal mb-12 max-w-2xl">
-              <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
-                <span>{UI_COPY.experience.eyebrow[lang]}</span>
-                <span className="h-px w-9 bg-brand-500/30" />
+            <div className="reveal mb-10 flex flex-col items-start justify-between gap-6 md:mb-12 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                  <span>{UI_COPY.experience.eyebrow[lang]}</span>
+                  <span className="h-px w-9 bg-brand-500/30" />
+                </div>
+                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
+                  {UI_COPY.experience.title[lang]}
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                  {UI_COPY.experience.subtitle[lang]}
+                </p>
               </div>
-              <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
-                {UI_COPY.experience.title[lang]}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
-                {UI_COPY.experience.subtitle[lang]}
-              </p>
+
+              <RobotMascot
+                src="/images/robot-wave.png"
+                alt={lang === 'vi' ? 'Robot đồng hành dự án thực tế' : 'Experience Companion Robot'}
+                floatVariant="default"
+                size="md"
+                className="self-end md:self-auto"
+              />
             </div>
 
             {/* Vertical Timeline */}
@@ -501,13 +510,13 @@ export function App() {
                       aria-hidden="true"
                       className={`absolute -left-7 top-7 flex h-6 w-6 items-center justify-center rounded-full border-2 sm:-left-10 sm:h-8 sm:w-8 ${
                         idx === EXPERIENCES.length - 1
-                          ? 'border-brand-400 bg-[var(--bg-primary)] shadow-[0_0_16px_rgba(67,56,202,0.5)]'
+                          ? 'border-brand-500 bg-[var(--bg-primary)] shadow-[0_0_16px_rgba(67,56,202,0.45)] dark:border-brand-400'
                           : 'border-brand-500/60 bg-[var(--bg-primary)]'
                       }`}
                     >
                       <span
                         className={`h-2.5 w-2.5 rounded-full ${
-                          idx === EXPERIENCES.length - 1 ? 'bg-brand-400' : 'bg-brand-500/80'
+                          idx === EXPERIENCES.length - 1 ? 'bg-brand-500 dark:bg-brand-400' : 'bg-brand-500/80'
                         }`}
                       />
                     </span>
@@ -515,8 +524,8 @@ export function App() {
                     <SpotlightCard className="rounded-2xl p-6 sm:p-7">
                       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                         <div>
-                          <div className="inline-flex items-center gap-2 text-xs font-semibold text-brand-300">
-                            <Briefcase className="h-3.5 w-3.5 text-brand-400" />
+                          <div className="inline-flex items-center gap-2 text-xs font-semibold text-brand-700 dark:text-brand-300">
+                            <Briefcase className="h-3.5 w-3.5 text-brand-500 dark:text-brand-400" />
                             <span>{exp.company[lang]}</span>
                           </div>
                           <h3 className="mt-1.5 text-lg font-bold leading-snug text-[var(--text-primary)] sm:text-xl">
@@ -524,7 +533,7 @@ export function App() {
                           </h3>
                         </div>
 
-                        <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 font-mono text-xs font-semibold text-brand-300">
+                        <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 font-mono text-xs font-semibold text-brand-700 dark:text-brand-300">
                           <Calendar className="h-3.5 w-3.5" />
                           <span>{exp.duration[lang]}</span>
                         </span>
@@ -536,7 +545,7 @@ export function App() {
                             key={point}
                             className="flex items-start gap-2.5 text-sm leading-[1.7] text-[var(--text-secondary)] sm:text-[15px]"
                           >
-                            <Check className="mt-1 h-4 w-4 shrink-0 text-brand-400" />
+                            <Check className="mt-1 h-4 w-4 shrink-0 text-brand-500 dark:text-brand-400" />
                             <span>{point}</span>
                           </li>
                         ))}
@@ -561,20 +570,81 @@ export function App() {
         </section>
 
         {/* ================================================================
-            03. ACADEMIC KNOWLEDGE HUB (CSS 3D Orbital Curriculum)
+            03. ACADEMIC KNOWLEDGE HUB (3D Orbital Curriculum + Reading Robot)
             ================================================================ */}
-        <section id="knowledge" className="scroll-mt-28 overflow-x-clip pb-20 pt-28 md:pt-32 lg:pb-24">
+        <section id="knowledge" className="scroll-mt-28 overflow-x-clip py-20 lg:py-24">
           <Knowledge3D lang={lang} />
         </section>
 
         {/* ================================================================
-            04. SERVICES & WORKFLOW SECTION (+ Vision AI Mascot)
+            04. SKILLS ECOSYSTEM SECTION (3 Core Groups + AI Core Robot)
             ================================================================ */}
-        <section id="services" className="scroll-mt-20 py-20 lg:py-24">
+        <section id="skills" className="scroll-mt-28 py-20 lg:py-24">
           <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
             <div className="reveal mb-10 flex flex-col items-start justify-between gap-6 md:mb-12 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
+                <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                  <span>{UI_COPY.skills.eyebrow[lang]}</span>
+                  <span className="h-px w-9 bg-brand-500/30" />
+                </div>
+                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
+                  {UI_COPY.skills.title[lang]}
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                  {UI_COPY.skills.subtitle[lang]}
+                </p>
+              </div>
+
+              <RobotMascot
+                src="/images/robot2-cutout.png"
+                alt={lang === 'vi' ? 'Robot hệ sinh thái công nghệ AI' : 'AI Core Assistant Robot'}
+                floatVariant="default"
+                size="md"
+                className="self-end md:self-auto"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3" data-stagger-group>
+              {SKILL_GROUPS.map((group) => (
+                <SpotlightCard key={group.id} className="reveal flex flex-col gap-5 rounded-2xl p-6 sm:p-7">
+                  <div className="flex items-start gap-3.5">
+                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/30 bg-brand-500/15 text-brand-600 dark:text-brand-400">
+                      {getSkillIcon(group.icon)}
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
+                        {group.title[lang]}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        {String(group.skills.length).padStart(2, '0')} {UI_COPY.skills.countSuffix[lang]}
+                      </p>
+                    </div>
+                  </div>
+
+                  <ul className="flex flex-wrap gap-2">
+                    {group.skills.map((skill) => (
+                      <li
+                        key={skill}
+                        className="rounded-lg border border-brand-500/20 bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-all hover:-translate-y-0.5 hover:border-brand-400/50 hover:bg-brand-500/15 hover:text-brand-700 dark:hover:text-brand-300"
+                      >
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                </SpotlightCard>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            05. SERVICES & WORKFLOW SECTION (+ Vision AI Mascot)
+            ================================================================ */}
+        <section id="services" className="scroll-mt-28 py-20 lg:py-24">
+          <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
+            <div className="reveal mb-10 flex flex-col items-start justify-between gap-6 md:mb-12 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                   <span>{UI_COPY.services.eyebrow[lang]}</span>
                   <span className="h-px w-9 bg-brand-500/30" />
                 </div>
@@ -588,8 +658,7 @@ export function App() {
 
               <RobotMascot
                 src="/images/robot-vision.png"
-                alt="Computer Vision AI Robot"
-                badgeText="VISION · ML"
+                alt={lang === 'vi' ? 'Robot thị giác máy tính và giải pháp AI' : 'Computer Vision AI Robot'}
                 floatVariant="delayed"
                 size="md"
                 className="self-end md:self-auto"
@@ -600,7 +669,7 @@ export function App() {
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3" data-stagger-group>
               {SERVICES.map((service) => (
                 <SpotlightCard key={service.id} className="reveal flex flex-col gap-4 rounded-2xl p-6 sm:p-7">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brand-500/30 bg-brand-500/15 text-brand-400">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brand-500/30 bg-brand-500/15 text-brand-600 dark:text-brand-400">
                     {getServiceIcon(service.icon)}
                   </div>
 
@@ -625,101 +694,13 @@ export function App() {
                 </SpotlightCard>
               ))}
             </div>
-
-            {/* 4-Step Horizontal Workflow Bar */}
-            <div className="reveal mt-6 rounded-2xl border border-brand-500/20 bg-[var(--bg-surface)] p-6 shadow-sm sm:p-7">
-              <div className="mb-5 flex items-center justify-between gap-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                  {UI_COPY.services.workflowLabel[lang]}
-                </span>
-                <span className="text-xs font-semibold text-brand-400">
-                  {UI_COPY.services.workflowCount[lang]}
-                </span>
-              </div>
-
-              <ol className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                {WORKFLOW_STEPS.map((step) => (
-                  <li
-                    key={step.number}
-                    className="flex items-center gap-3 rounded-xl border border-transparent bg-[var(--bg-secondary)] px-4 py-3.5 transition-colors hover:border-brand-500/35 hover:bg-brand-500/10"
-                  >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-500/25 bg-[var(--bg-surface)] font-mono text-xs font-bold text-brand-400">
-                      {step.number}
-                    </span>
-                    <span className="text-sm font-semibold text-[var(--text-primary)]">{step.title[lang]}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
           </div>
         </section>
 
         {/* ================================================================
-            04. SKILLS ECOSYSTEM SECTION (3 Core Capability Groups + AI Core Robot)
+            06. PROJECTS SECTION (3D Circular Interactive Project Carousel + Mascot)
             ================================================================ */}
-        <section id="skills" className="scroll-mt-20 py-20 lg:py-24">
-          <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
-            <div className="reveal mb-10 flex flex-col items-start justify-between gap-6 md:mb-12 md:flex-row md:items-end">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
-                  <span>{UI_COPY.skills.eyebrow[lang]}</span>
-                  <span className="h-px w-9 bg-brand-500/30" />
-                </div>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
-                  {UI_COPY.skills.title[lang]}
-                </h2>
-                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
-                  {UI_COPY.skills.subtitle[lang]}
-                </p>
-              </div>
-
-              <RobotMascot
-                src="/images/robot2-cutout.png"
-                alt="AI Core Assistant Robot"
-                badgeText="AI · CORE"
-                floatVariant="default"
-                size="md"
-                className="self-end md:self-auto"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3" data-stagger-group>
-              {SKILL_GROUPS.map((group) => (
-                <SpotlightCard key={group.id} className="reveal flex flex-col gap-5 rounded-2xl p-6 sm:p-7">
-                  <div className="flex items-start gap-3.5">
-                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/30 bg-brand-500/15 text-brand-400">
-                      {getSkillIcon(group.icon)}
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
-                        {group.title[lang]}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                        {String(group.skills.length).padStart(2, '0')} {UI_COPY.skills.countSuffix[lang]}
-                      </p>
-                    </div>
-                  </div>
-
-                  <ul className="flex flex-wrap gap-2">
-                    {group.skills.map((skill) => (
-                      <li
-                        key={skill}
-                        className="rounded-lg border border-brand-500/20 bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-all hover:-translate-y-0.5 hover:border-brand-400/50 hover:bg-brand-500/15 hover:text-brand-300"
-                      >
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </SpotlightCard>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            05. PROJECTS SECTION (3D Circular Interactive Project Carousel)
-            ================================================================ */}
-        <section id="projects" className="scroll-mt-20 overflow-x-clip py-20 lg:py-24">
+        <section id="projects" className="scroll-mt-28 overflow-x-clip py-20 lg:py-24">
           <ProjectCarousel3D
             lang={lang}
             isModalOpen={selectedProject !== null}
@@ -728,14 +709,14 @@ export function App() {
         </section>
 
         {/* ================================================================
-            06. CONTACT & COLLABORATION SECTION (+ Waving Robot Mascot)
+            07. CONTACT & COLLABORATION SECTION (+ Waving Robot Mascot)
             ================================================================ */}
-        <section id="contact" className="scroll-mt-20 py-20 lg:py-24">
+        <section id="contact" className="scroll-mt-28 py-20 lg:py-24">
           <div className="mx-auto max-w-[1180px] px-4 sm:px-6">
             <div className="reveal rounded-3xl border border-brand-500/20 bg-[var(--bg-surface)] p-6 shadow-sm sm:p-10 lg:p-12">
               <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
                 <div className="max-w-2xl">
-                  <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
+                  <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                     <span>{UI_COPY.contact.eyebrow[lang]}</span>
                     <span className="h-px w-9 bg-brand-500/30" />
                   </div>
@@ -751,8 +732,7 @@ export function App() {
 
                 <RobotMascot
                   src="/images/robot-wave.png"
-                  alt="Friendly Collaboration AI Robot"
-                  badgeText="LET'S TALK"
+                  alt={lang === 'vi' ? 'Robot kết nối hợp tác' : 'Friendly Collaboration AI Robot'}
                   floatVariant="slow"
                   size="lg"
                   className="self-end md:self-auto"

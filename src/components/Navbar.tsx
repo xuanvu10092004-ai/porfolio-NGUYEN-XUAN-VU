@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { NAV_ITEMS, UI_COPY, type Language } from '../data/portfolioData';
-import type { Theme } from '../useTheme';
+import type { Theme } from '../hooks/useTheme';
 
 interface NavbarProps {
   lang: Language;

@@ -8,7 +8,6 @@ import {
   Github,
   Layers,
   Lock,
-  Sparkles,
   Star
 } from 'lucide-react';
 import {
@@ -19,6 +18,7 @@ import {
   type ProjectCategoryId,
   type ProjectItem
 } from '../data/portfolioData';
+import { RobotMascot } from './RobotMascot';
 
 interface ProjectCarousel3DProps {
   lang: Language;
@@ -53,7 +53,11 @@ function getShortestStepDelta(fromIdx: number, toIdx: number, count: number): nu
    SVG Orbital Floor Ring (3D-tilted technical degree gauge, ultra-lightweight)
    ============================================================================ */
 
-const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) => {
+const OrbitalFloorRing: React.FC<{
+  rotationDeg: number;
+  svgRef?: React.RefObject<SVGSVGElement>;
+  smoothCss?: boolean;
+}> = ({ rotationDeg, svgRef, smoothCss = true }) => {
   const ticks = useMemo(() => {
     return Array.from({ length: 72 }, (_, idx) => {
       const deg = idx * 5;
@@ -76,7 +80,7 @@ const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) =>
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute -bottom-16 left-1/2 z-0 h-[320px] w-[320px] sm:-bottom-20 sm:h-[460px] sm:w-[460px] lg:-bottom-24 lg:h-[560px] lg:w-[560px]"
+      className="pointer-events-none absolute bottom-20 left-1/2 z-[4] h-[280px] w-[280px] sm:bottom-24 sm:h-[400px] sm:w-[400px] lg:bottom-28 lg:h-[500px] lg:w-[500px]"
       style={{ perspective: '1000px' }}
     >
       <div
@@ -85,11 +89,12 @@ const OrbitalFloorRing: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) =>
           transform: 'translateX(-50%) rotateX(75deg)'
         }}
       >
-        <div className="absolute inset-8 rounded-full bg-brand-500/20 blur-3xl" />
-
         <svg
+          ref={svgRef}
           viewBox="0 0 500 500"
-          className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className={`h-full w-full ${
+            smoothCss ? 'transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''
+          }`}
           style={{ transform: `rotate(${rotationDeg}deg)` }}
         >
           <defs>
@@ -157,9 +162,14 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   onSelectProject
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const floorSvgRef = useRef<SVGSVGElement>(null);
+  const handTiltRef = useRef<HTMLDivElement>(null);
+  const cardElsRef = useRef<(HTMLElement | null)[]>([]);
 
   const [activeFilter, setActiveFilter] = useState<ProjectCategoryId>('all');
   const [virtualIndex, setVirtualIndex] = useState(0);
+  const [circularActiveIndex, setCircularActiveIndex] = useState(0);
   const [dragAngleOffset, setDragAngleOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -171,11 +181,27 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     typeof window !== 'undefined' ? getViewportTier(window.innerWidth) : 'desktop'
   );
 
+  // Continuous 60fps 360deg rotation refs (zero React re-renders per frame)
+  const currentAngleRef = useRef(0);
+  const targetAngleRef = useRef<number | null>(null);
+  const holdTimerRef = useRef(0);
+  const activeIdxRef = useRef(0);
+  const hoverRef = useRef(false);
+  const inViewRef = useRef(false);
+  const modalOpenRef = useRef(isModalOpen);
+  const reducedMotionRef = useRef(false);
+
+  hoverRef.current = isHovered;
+  inViewRef.current = isInView;
+  modalOpenRef.current = isModalOpen;
+  reducedMotionRef.current = prefersReducedMotion;
+
   const dragRef = useRef({
     active: false,
     pointerId: -1,
     startX: 0,
     startY: 0,
+    startAngle: 0,
     lastDx: 0,
     axisLock: null as null | 'x' | 'y',
     didDrag: false
@@ -187,7 +213,8 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
       all: PROJECTS.length,
       'ai-chatbot': 0,
       'cv-ml': 0,
-      web: 0
+      web: 0,
+      software: 0
     };
     PROJECTS.forEach((p) => {
       map[p.category] += 1;
@@ -201,9 +228,13 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   }, [activeFilter]);
 
   const count = filteredProjects.length;
-  const activeIndex = count > 0 ? ((virtualIndex % count) + count) % count : 0;
-
   const isCoverflowMode = viewportTier === 'mobile' || count <= 3;
+  const coverflowActiveIndex = count > 0 ? ((virtualIndex % count) + count) % count : 0;
+  const activeIndex = isCoverflowMode
+    ? coverflowActiveIndex
+    : count > 0
+      ? ((circularActiveIndex % count) + count) % count
+      : 0;
 
   // Responsive card dimensions accommodating the 16:10 preview banner cleanly
   const layoutConfig = useMemo(() => {
@@ -220,17 +251,17 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
       return {
         cardWidth: '332px',
         cardHeight: 472,
-        radius: count <= 3 ? 355 : 370,
+        radius: count <= 3 ? 355 : count >= 7 ? 450 : 370,
         angleStep: count <= 3 ? 40 : 360 / Math.max(count, 1),
-        perspective: 1150
+        perspective: 1220
       };
     }
     return {
       cardWidth: '368px',
       cardHeight: 488,
-      radius: count <= 3 ? 430 : 458,
+      radius: count <= 3 ? 430 : count >= 7 ? 560 : 458,
       angleStep: count <= 3 ? 42 : 360 / Math.max(count, 1),
-      perspective: 1320
+      perspective: 1460
     };
   }, [viewportTier, count]);
 
@@ -270,35 +301,180 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     return () => observer.disconnect();
   }, []);
 
+  // Paint smooth continuous 360deg circular pose directly to DOM at 60fps
+  const applyCircularPose = useCallback(
+    (angleDeg: number) => {
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translateZ(-${layoutConfig.radius}px) rotateY(${angleDeg.toFixed(3)}deg)`;
+      }
+      if (floorSvgRef.current) {
+        floorSvgRef.current.style.transform = `rotate(${angleDeg.toFixed(3)}deg)`;
+      }
+      if (handTiltRef.current && !reducedMotionRef.current) {
+        const tilt = Math.sin((angleDeg * Math.PI) / 180) * 2.2;
+        handTiltRef.current.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+      }
+
+      let frontIdx = 0;
+      let maxCos = -Infinity;
+
+      for (let idx = 0; idx < count; idx += 1) {
+        const cardAngle = idx * layoutConfig.angleStep;
+        const relDeg = normalizeDeg(cardAngle + angleDeg);
+        const cos = Math.cos((relDeg * Math.PI) / 180);
+        const depth = (cos + 1) / 2; // 0 (back) -> 1 (front)
+
+        if (cos > maxCos) {
+          maxCos = cos;
+          frontIdx = idx;
+        }
+
+        const el = cardElsRef.current[idx];
+        if (el) {
+          const scale = 0.84 + depth * 0.16;
+          const opacity = 0.3 + Math.pow(depth, 1.35) * 0.7;
+          const brightness = 0.62 + depth * 0.38;
+          const blurPx = depth < 0.35 ? ((0.35 - depth) / 0.35) * 1.1 : 0;
+          const zIndex = Math.round(10 + depth * 30);
+
+          el.style.transform = `rotateY(${cardAngle}deg) translateZ(${layoutConfig.radius}px) scale(${scale.toFixed(3)})`;
+          el.style.opacity = opacity.toFixed(3);
+          el.style.filter =
+            depth > 0.96
+              ? 'none'
+              : `brightness(${brightness.toFixed(3)})${blurPx > 0.05 ? ` blur(${blurPx.toFixed(2)}px)` : ''}`;
+          el.style.zIndex = String(zIndex);
+        }
+      }
+
+      return frontIdx;
+    },
+    [count, layoutConfig.angleStep, layoutConfig.radius]
+  );
+
+  // Continuous 60fps 360deg rAF orbit loop in circular mode (matches Knowledge3D smoothness)
+  useEffect(() => {
+    if (isCoverflowMode || count <= 1) return undefined;
+
+    if (prefersReducedMotion) {
+      applyCircularPose(currentAngleRef.current);
+      return undefined;
+    }
+
+    let rafId = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+
+      if (inViewRef.current && !modalOpenRef.current) {
+        if (!dragRef.current.active) {
+          if (targetAngleRef.current !== null) {
+            const diff = targetAngleRef.current - currentAngleRef.current;
+            currentAngleRef.current += diff * (1 - Math.exp(-7.5 * dt));
+
+            if (Math.abs(diff) < 0.12) {
+              currentAngleRef.current = targetAngleRef.current;
+              targetAngleRef.current = null;
+              holdTimerRef.current = 3.0; // Pause 3s after explicit click/snap
+            }
+          } else if (holdTimerRef.current > 0) {
+            if (!hoverRef.current) {
+              holdTimerRef.current = Math.max(0, holdTimerRef.current - dt);
+            }
+          } else if (!hoverRef.current) {
+            // Smooth continuous 360deg idle spin (~10.5 deg/sec, zero stutter)
+            currentAngleRef.current -= 10.5 * dt;
+          }
+        }
+
+        const frontIdx = applyCircularPose(currentAngleRef.current);
+        if (frontIdx !== activeIdxRef.current) {
+          activeIdxRef.current = frontIdx;
+          setCircularActiveIndex(frontIdx);
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    applyCircularPose(currentAngleRef.current);
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isCoverflowMode, count, prefersReducedMotion, applyCircularPose]);
+
   const handleFilterChange = (filterId: ProjectCategoryId) => {
     if (filterId === activeFilter) return;
     setActiveFilter(filterId);
     setVirtualIndex(0);
+    setCircularActiveIndex(0);
     setDragAngleOffset(0);
+    currentAngleRef.current = 0;
+    targetAngleRef.current = null;
+    holdTimerRef.current = 0;
+    activeIdxRef.current = 0;
   };
 
   const rotateBy = useCallback(
     (deltaSteps: number) => {
       if (count <= 1) return;
-      setVirtualIndex((prev) => prev + deltaSteps);
+      if (!isCoverflowMode) {
+        const baseAngle =
+          targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
+        const baseStep = Math.round(-baseAngle / layoutConfig.angleStep);
+        const nextStep = baseStep + deltaSteps;
+        targetAngleRef.current = -nextStep * layoutConfig.angleStep;
+        holdTimerRef.current = 3.0;
+        const nextReal = ((nextStep % count) + count) % count;
+        activeIdxRef.current = nextReal;
+        setCircularActiveIndex(nextReal);
+        if (reducedMotionRef.current) {
+          currentAngleRef.current = targetAngleRef.current;
+          targetAngleRef.current = null;
+          applyCircularPose(currentAngleRef.current);
+        }
+      } else {
+        setVirtualIndex((prev) => prev + deltaSteps);
+      }
     },
-    [count]
+    [count, isCoverflowMode, layoutConfig.angleStep, applyCircularPose]
   );
 
   const rotateToRealIndex = useCallback(
     (targetIdx: number) => {
       if (count <= 1) return;
-      setVirtualIndex((prev) => {
-        const currentReal = ((prev % count) + count) % count;
-        const diff = getShortestStepDelta(currentReal, targetIdx, count);
-        return prev + diff;
-      });
+      if (!isCoverflowMode) {
+        const baseAngle =
+          targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
+        const currentStep = Math.round(-baseAngle / layoutConfig.angleStep);
+        const currentReal = ((currentStep % count) + count) % count;
+        const diffSteps = getShortestStepDelta(currentReal, targetIdx, count);
+        const nextStep = currentStep + diffSteps;
+        targetAngleRef.current = -nextStep * layoutConfig.angleStep;
+        holdTimerRef.current = 3.0;
+        activeIdxRef.current = targetIdx;
+        setCircularActiveIndex(targetIdx);
+        if (reducedMotionRef.current) {
+          currentAngleRef.current = targetAngleRef.current;
+          targetAngleRef.current = null;
+          applyCircularPose(currentAngleRef.current);
+        }
+      } else {
+        setVirtualIndex((prev) => {
+          const currentReal = ((prev % count) + count) % count;
+          const diff = getShortestStepDelta(currentReal, targetIdx, count);
+          return prev + diff;
+        });
+      }
     },
-    [count]
+    [count, isCoverflowMode, layoutConfig.angleStep, applyCircularPose]
   );
 
+  // Auto-advance timer only for coverflow mode (mobile / <= 3 filtered projects)
   useEffect(() => {
     if (
+      !isCoverflowMode ||
       count <= 1 ||
       isHovered ||
       isDragging ||
@@ -311,10 +487,10 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
     const timer = window.setInterval(() => {
       setVirtualIndex((prev) => prev + 1);
-    }, 4500);
+    }, 3800);
 
     return () => window.clearInterval(timer);
-  }, [count, isHovered, isDragging, isModalOpen, isInView, prefersReducedMotion]);
+  }, [isCoverflowMode, count, isHovered, isDragging, isModalOpen, isInView, prefersReducedMotion]);
 
   useEffect(() => {
     if (!isInView || isModalOpen || count <= 1) return undefined;
@@ -364,18 +540,28 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         suppressNextClickRef.current = false;
       }, 120);
 
-      const dragDeg = finalDx * 0.24;
-      let steps = Math.round(-dragDeg / layoutConfig.angleStep);
-      if (steps === 0 && Math.abs(finalDx) > 42) {
-        steps = finalDx < 0 ? 1 : -1;
-      }
-      if (steps !== 0) {
-        setVirtualIndex((prev) => prev + steps);
+      if (!isCoverflowMode) {
+        // Snap smoothly to nearest front card and hold 3s before resuming continuous spin
+        const snappedStep = Math.round(-currentAngleRef.current / layoutConfig.angleStep);
+        targetAngleRef.current = -snappedStep * layoutConfig.angleStep;
+        holdTimerRef.current = 3.0;
+        const nearestReal = ((snappedStep % count) + count) % count;
+        activeIdxRef.current = nearestReal;
+        setCircularActiveIndex(nearestReal);
+      } else {
+        const dragDeg = finalDx * 0.24;
+        let steps = Math.round(-dragDeg / layoutConfig.angleStep);
+        if (steps === 0 && Math.abs(finalDx) > 42) {
+          steps = finalDx < 0 ? 1 : -1;
+        }
+        if (steps !== 0) {
+          setVirtualIndex((prev) => prev + steps);
+        }
       }
     }
 
     setDragAngleOffset(0);
-  }, [count, layoutConfig.angleStep]);
+  }, [count, isCoverflowMode, layoutConfig.angleStep]);
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -387,9 +573,14 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     d.pointerId = e.pointerId;
     d.startX = e.clientX;
     d.startY = e.clientY;
+    d.startAngle = currentAngleRef.current;
     d.lastDx = 0;
     d.axisLock = null;
     d.didDrag = false;
+    if (!isCoverflowMode) {
+      targetAngleRef.current = null;
+      holdTimerRef.current = 0;
+    }
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -420,9 +611,13 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
     if (d.axisLock === 'x') {
       d.lastDx = dx;
-      const maxOffset = layoutConfig.angleStep * 1.45;
-      const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, dx * 0.24));
-      setDragAngleOffset(clampedOffset);
+      if (!isCoverflowMode) {
+        currentAngleRef.current = d.startAngle + dx * 0.28;
+      } else {
+        const maxOffset = layoutConfig.angleStep * 1.45;
+        const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, dx * 0.24));
+        setDragAngleOffset(clampedOffset);
+      }
     }
   };
 
@@ -457,27 +652,31 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   return (
     <div ref={sectionRef} className="mx-auto max-w-[1180px] px-4 sm:px-6">
       {/* ==================================================================
-          1. Centered High-Tech Header
+          1. Section Header + Showcase Robot Mascot
           ================================================================== */}
-      <div className="reveal mx-auto mb-8 flex max-w-2xl flex-col items-center text-center sm:mb-10">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/35 bg-brand-500/10 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-wider text-brand-300 shadow-[0_0_24px_-6px_rgba(67,56,202,0.45)] backdrop-blur-md">
-          <Sparkles className="h-3.5 w-3.5 text-brand-400" />
-          <span>{UI_COPY.projects.pill3d[lang]}</span>
+      <div className="reveal mb-8 flex flex-col items-start justify-between gap-6 md:mb-10 md:flex-row md:items-end">
+        <div className="max-w-2xl">
+          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+            <span>{UI_COPY.projects.eyebrow[lang]}</span>
+            <span className="h-px w-9 bg-brand-500/30" />
+          </div>
+
+          <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
+            {UI_COPY.projects.title[lang]}
+          </h2>
+
+          <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            {UI_COPY.projects.subtitle[lang]}
+          </p>
         </div>
 
-        <div className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-400">
-          <span className="h-px w-7 bg-brand-500/35" />
-          <span>{UI_COPY.projects.eyebrow[lang]}</span>
-          <span className="h-px w-7 bg-brand-500/35" />
-        </div>
-
-        <h2 className="mt-3 text-3xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-4xl">
-          {UI_COPY.projects.title[lang]}
-        </h2>
-
-        <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-          {UI_COPY.projects.subtitle[lang]}
-        </p>
+        <RobotMascot
+          src="/images/robot-drone.png"
+          alt={lang === 'vi' ? 'Robot giới thiệu dự án 3D' : '3D Project Showcase Robot'}
+          floatVariant="delayed"
+          size="md"
+          className="self-end md:self-auto"
+        />
       </div>
 
       {/* ==================================================================
@@ -520,37 +719,43 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
       </div>
 
       {/* ==================================================================
-          3. 3D Carousel Stage + Orbital Floor Ring + Side Nav Controls
+          3. 3D Carousel Stage + Orbital Floor Ring + Cradling Crystal Hand
           ================================================================== */}
       <div
-        className="relative mx-auto overflow-x-clip py-4 sm:py-6"
+        className="relative mx-auto overflow-x-clip pb-2 pt-4 sm:pt-6"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <OrbitalFloorRing rotationDeg={stageAngle} />
+        <OrbitalFloorRing
+          rotationDeg={isCoverflowMode ? stageAngle : currentAngleRef.current}
+          svgRef={!isCoverflowMode ? floorSvgRef : undefined}
+          smoothCss={isCoverflowMode}
+        />
 
         {count > 1 && (
           <>
             <button
               type="button"
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 setHasInteracted(true);
                 rotateBy(-1);
               }}
               aria-label={UI_COPY.projects.prevAria[lang]}
-              className="absolute left-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:left-3"
+              className="absolute left-1 top-[39%] z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:left-3"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
 
             <button
               type="button"
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 setHasInteracted(true);
                 rotateBy(1);
               }}
               aria-label={UI_COPY.projects.nextAria[lang]}
-              className="absolute right-1 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:right-3"
+              className="absolute right-1 top-[39%] z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-brand-500/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:border-brand-400 hover:bg-brand-600 hover:text-white sm:inline-flex md:right-3"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -572,16 +777,18 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           }`}
         >
           <div
+            ref={ringRef}
             className="carousel-3d-ring relative flex items-center justify-center"
             style={{
               width: layoutConfig.cardWidth,
               height: `${layoutConfig.cardHeight}px`,
               transform: isCoverflowMode
                 ? 'translateZ(0px)'
-                : `translateZ(-${layoutConfig.radius}px) rotateY(${stageAngle}deg)`,
-              transition: isDragging
-                ? 'none'
-                : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)'
+                : `translateZ(-${layoutConfig.radius}px) rotateY(${currentAngleRef.current}deg)`,
+              transition:
+                !isCoverflowMode || isDragging
+                  ? 'none'
+                  : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)'
             }}
           >
             {filteredProjects.map((project, idx) => {
@@ -598,28 +805,19 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
               if (!isCoverflowMode) {
                 const cardAngle = idx * layoutConfig.angleStep;
-                const relDeg = normalizeDeg(cardAngle + stageAngle);
-                const absDeg = Math.abs(relDeg);
-
-                let scale = 1;
-                if (absDeg <= 22) {
-                  opacity = 1;
-                  scale = 1;
-                  filterCss = 'none';
-                  zIndex = 30;
-                } else if (absDeg <= 78) {
-                  opacity = 0.72;
-                  scale = 0.93;
-                  filterCss = 'brightness(0.84)';
-                  zIndex = 20;
-                } else {
-                  opacity = 0.34;
-                  scale = 0.85;
-                  filterCss = 'brightness(0.62) blur(1px)';
-                  zIndex = 10;
-                }
-
-                cardTransform = `rotateY(${cardAngle}deg) translateZ(${layoutConfig.radius}px) scale(${scale})`;
+                const relDeg = normalizeDeg(cardAngle + currentAngleRef.current);
+                const cos = Math.cos((relDeg * Math.PI) / 180);
+                const depth = (cos + 1) / 2;
+                const scale = 0.84 + depth * 0.16;
+                opacity = Number((0.3 + Math.pow(depth, 1.35) * 0.7).toFixed(3));
+                const brightness = 0.62 + depth * 0.38;
+                const blurPx = depth < 0.35 ? ((0.35 - depth) / 0.35) * 1.1 : 0;
+                filterCss =
+                  depth > 0.96
+                    ? 'none'
+                    : `brightness(${brightness.toFixed(3)})${blurPx > 0.05 ? ` blur(${blurPx.toFixed(2)}px)` : ''}`;
+                zIndex = Math.round(10 + depth * 30);
+                cardTransform = `rotateY(${cardAngle}deg) translateZ(${layoutConfig.radius}px) scale(${scale.toFixed(3)})`;
               } else {
                 let relOffset = 0;
                 if (count === 2) {
@@ -660,6 +858,9 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
               return (
                 <article
                   key={project.id}
+                  ref={(el) => {
+                    cardElsRef.current[idx] = el;
+                  }}
                   onClick={() => {
                     if (suppressNextClickRef.current) return;
                     if (!isActive) {
@@ -675,9 +876,11 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                     filter: filterCss,
                     zIndex,
                     pointerEvents,
-                    transition: isDragging
-                      ? 'opacity 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease'
-                      : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.3s ease, box-shadow 0.3s ease'
+                    transition: !isCoverflowMode
+                      ? 'border-color 0.3s ease, box-shadow 0.3s ease'
+                      : isDragging
+                        ? 'opacity 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease'
+                        : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.3s ease, box-shadow 0.3s ease'
                   }}
                   className={`carousel-3d-card absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl border ${
                     isActive
@@ -852,12 +1055,43 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
             })}
           </div>
         </div>
+
+        {/* 3D Open-Palm Crystal AI Hand cradling the 3D Project Carousel (clean silhouette, zero outer glow halo) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none relative z-[6] -mt-6 flex flex-col items-center justify-center select-none sm:-mt-8 lg:-mt-10"
+        >
+          {/* Translucent Crystalline Glass Cupped Hand with smooth wrist fade */}
+          <div
+            ref={handTiltRef}
+            className={`relative flex justify-center ${
+              isCoverflowMode ? 'transition-transform duration-700 ease-out' : ''
+            }`}
+            style={{
+              transform:
+                prefersReducedMotion || !isCoverflowMode
+                  ? undefined
+                  : `rotate(${(Math.sin((stageAngle * Math.PI) / 180) * 2.2).toFixed(2)}deg)`,
+              maskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)'
+            }}
+          >
+            <img
+              src="/images/ai-hand-palm.png"
+              alt=""
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+              className="no-user-drag h-auto w-[215px] select-none object-contain sm:w-[270px] lg:w-[315px]"
+            />
+          </div>
+        </div>
       </div>
 
       {/* ==================================================================
           4. Bottom Controls: Hint + Monospace Counter + Pagination Dots
           ================================================================== */}
-      <div className="mt-4 flex flex-col items-center gap-3.5 sm:mt-6">
+      <div className="mt-2 flex flex-col items-center gap-3.5 sm:mt-3">
         <p
           className={`font-mono text-xs text-[var(--text-muted)] transition-opacity duration-500 ${
             hasInteracted ? 'opacity-50' : 'opacity-90'
@@ -881,7 +1115,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
             </button>
           )}
 
-          <span className="min-w-[66px] text-center font-mono text-xs font-bold tracking-wider text-brand-300">
+          <span className="min-w-[66px] text-center font-mono text-xs font-bold tracking-wider text-brand-700 dark:text-brand-300">
             {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </span>
 
