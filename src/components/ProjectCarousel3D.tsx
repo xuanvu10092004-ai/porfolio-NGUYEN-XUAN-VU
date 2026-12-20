@@ -168,9 +168,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   const cardElsRef = useRef<(HTMLElement | null)[]>([]);
 
   const [activeFilter, setActiveFilter] = useState<ProjectCategoryId>('all');
-  const [virtualIndex, setVirtualIndex] = useState(0);
-  const [circularActiveIndex, setCircularActiveIndex] = useState(0);
-  const [dragAngleOffset, setDragAngleOffset] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isInView, setIsInView] = useState(false);
@@ -181,7 +179,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     typeof window !== 'undefined' ? getViewportTier(window.innerWidth) : 'desktop'
   );
 
-  // Continuous 60fps 360deg rotation refs (zero React re-renders per frame)
+  // Continuous 60fps 360deg rotation refs (zero React re-renders per frame — Desktop & Mobile)
   const currentAngleRef = useRef(0);
   const targetAngleRef = useRef<number | null>(null);
   const holdTimerRef = useRef(0);
@@ -229,12 +227,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
   const count = filteredProjects.length;
   const isCoverflowMode = viewportTier === 'mobile' || count <= 3;
-  const coverflowActiveIndex = count > 0 ? ((virtualIndex % count) + count) % count : 0;
-  const activeIndex = isCoverflowMode
-    ? coverflowActiveIndex
-    : count > 0
-      ? ((circularActiveIndex % count) + count) % count
-      : 0;
+  const safeActiveIndex = count > 0 ? ((activeIndex % count) + count) % count : 0;
 
   // Responsive card dimensions accommodating the 16:10 preview banner cleanly
   const layoutConfig = useMemo(() => {
@@ -301,11 +294,110 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  // Paint smooth continuous 360deg circular pose directly to DOM at 60fps
-  const applyCircularPose = useCallback(
+  // Pure visual pose calculator shared by 60fps rAF & React initial render (zero flicker)
+  const computeCardVisual = useCallback(
+    (idx: number, angleDeg: number) => {
+      if (!isCoverflowMode) {
+        const cardAngle = idx * layoutConfig.angleStep;
+        const relDeg = normalizeDeg(cardAngle + angleDeg);
+        const cos = Math.cos((relDeg * Math.PI) / 180);
+        const depth = (cos + 1) / 2;
+        const scale = 0.84 + depth * 0.16;
+        const opacity = 0.3 + Math.pow(depth, 1.35) * 0.7;
+        const brightness = 0.62 + depth * 0.38;
+        const blurPx = depth < 0.35 ? ((0.35 - depth) / 0.35) * 1.1 : 0;
+        const zIndex = Math.round(10 + depth * 30);
+
+        return {
+          score: cos,
+          transform: `rotateY(${cardAngle}deg) translateZ(${layoutConfig.radius}px) scale(${scale.toFixed(3)})`,
+          opacity: Number(opacity.toFixed(3)),
+          filter:
+            depth > 0.96
+              ? 'none'
+              : `brightness(${brightness.toFixed(3)})${blurPx > 0.05 ? ` blur(${blurPx.toFixed(2)}px)` : ''}`,
+          zIndex,
+          pointerEvents: 'auto' as React.CSSProperties['pointerEvents']
+        };
+      }
+
+      if (count <= 1) {
+        return {
+          score: 1,
+          transform: 'translateX(0%) translateZ(0px) rotateY(0deg) scale(1)',
+          opacity: 1,
+          filter: 'none',
+          zIndex: 30,
+          pointerEvents: 'auto' as React.CSSProperties['pointerEvents']
+        };
+      }
+
+      if (count === 2) {
+        // Continuous smooth 3D elliptical glide for 2-project tabs
+        const rad = idx * Math.PI + ((angleDeg / Math.max(layoutConfig.angleStep, 1)) * Math.PI);
+        const sin = Math.sin(rad);
+        const cos = Math.cos(rad);
+        const depth = (cos + 1) / 2;
+        const tx = sin * (viewportTier === 'mobile' ? 46 : 64);
+        const tz = -(1 - depth) * (viewportTier === 'mobile' ? 120 : 160);
+        const ry = -sin * 26;
+        const scale = 0.84 + depth * 0.16;
+        const opacity = 0.48 + depth * 0.52;
+        const brightness = 0.74 + depth * 0.26;
+        const zIndex = Math.round(10 + depth * 30);
+
+        return {
+          score: cos,
+          transform: `translateX(${tx.toFixed(2)}%) translateZ(${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+          opacity: Number(opacity.toFixed(3)),
+          filter: depth > 0.95 ? 'none' : `brightness(${brightness.toFixed(3)})`,
+          zIndex,
+          pointerEvents: 'auto' as React.CSSProperties['pointerEvents']
+        };
+      }
+
+      // Smooth continuous cyclic Coverflow glide for Mobile (all 9 projects) & 3-project tabs
+      const continuousPos = -angleDeg / Math.max(layoutConfig.angleStep, 1);
+      const rawDiff = idx - continuousPos;
+      const relOffset = (((rawDiff % count) + count + count / 2) % count) - count / 2;
+      const absOffset = Math.abs(relOffset);
+      const spreadX = viewportTier === 'mobile' ? 66 : viewportTier === 'tablet' ? 76 : 86;
+      const tx = relOffset * spreadX;
+      const tz = -absOffset * (viewportTier === 'mobile' ? 115 : 145);
+      const ry = Math.max(-46, Math.min(46, -relOffset * layoutConfig.angleStep));
+      const scale = Math.max(0.76, 1 - absOffset * 0.11);
+
+      let opacity = 0;
+      if (absOffset <= 1.75) {
+        const t = Math.min(absOffset / 1.75, 1);
+        opacity = Math.max(0, 1 - Math.pow(t, 1.45));
+      }
+      const brightness = Math.max(0.58, 1 - absOffset * 0.22);
+      const blurPx = absOffset > 1.15 ? Math.min(1.2, (absOffset - 1.15) * 1.8) : 0;
+      const zIndex = Math.max(5, Math.round(35 - absOffset * 14));
+
+      return {
+        score: -absOffset,
+        transform: `translateX(${tx.toFixed(2)}%) translateZ(${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+        opacity: Number(opacity.toFixed(3)),
+        filter:
+          absOffset < 0.08
+            ? 'none'
+            : `brightness(${brightness.toFixed(3)})${blurPx > 0.05 ? ` blur(${blurPx.toFixed(2)}px)` : ''}`,
+        zIndex,
+        pointerEvents: (absOffset > 1.35 ? 'none' : 'auto') as React.CSSProperties['pointerEvents']
+      };
+    },
+    [count, isCoverflowMode, layoutConfig.angleStep, layoutConfig.radius, viewportTier]
+  );
+
+  // Paint smooth continuous 60fps pose directly to DOM (Desktop, Tablet & Mobile)
+  const applyPose = useCallback(
     (angleDeg: number) => {
       if (ringRef.current) {
-        ringRef.current.style.transform = `translateZ(-${layoutConfig.radius}px) rotateY(${angleDeg.toFixed(3)}deg)`;
+        ringRef.current.style.transform = isCoverflowMode
+          ? 'translateZ(0px)'
+          : `translateZ(-${layoutConfig.radius}px) rotateY(${angleDeg.toFixed(3)}deg)`;
       }
       if (floorSvgRef.current) {
         floorSvgRef.current.style.transform = `rotate(${angleDeg.toFixed(3)}deg)`;
@@ -316,53 +408,46 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
       }
 
       let frontIdx = 0;
-      let maxCos = -Infinity;
+      let bestScore = -Infinity;
 
       for (let idx = 0; idx < count; idx += 1) {
-        const cardAngle = idx * layoutConfig.angleStep;
-        const relDeg = normalizeDeg(cardAngle + angleDeg);
-        const cos = Math.cos((relDeg * Math.PI) / 180);
-        const depth = (cos + 1) / 2; // 0 (back) -> 1 (front)
-
-        if (cos > maxCos) {
-          maxCos = cos;
+        const visual = computeCardVisual(idx, angleDeg);
+        if (visual.score > bestScore) {
+          bestScore = visual.score;
           frontIdx = idx;
         }
 
         const el = cardElsRef.current[idx];
         if (el) {
-          const scale = 0.84 + depth * 0.16;
-          const opacity = 0.3 + Math.pow(depth, 1.35) * 0.7;
-          const brightness = 0.62 + depth * 0.38;
-          const blurPx = depth < 0.35 ? ((0.35 - depth) / 0.35) * 1.1 : 0;
-          const zIndex = Math.round(10 + depth * 30);
-
-          el.style.transform = `rotateY(${cardAngle}deg) translateZ(${layoutConfig.radius}px) scale(${scale.toFixed(3)})`;
-          el.style.opacity = opacity.toFixed(3);
-          el.style.filter =
-            depth > 0.96
-              ? 'none'
-              : `brightness(${brightness.toFixed(3)})${blurPx > 0.05 ? ` blur(${blurPx.toFixed(2)}px)` : ''}`;
-          el.style.zIndex = String(zIndex);
+          el.style.transform = visual.transform;
+          el.style.opacity = String(visual.opacity);
+          el.style.filter = visual.filter;
+          el.style.zIndex = String(visual.zIndex);
+          el.style.pointerEvents = visual.pointerEvents ?? 'auto';
         }
       }
 
       return frontIdx;
     },
-    [count, layoutConfig.angleStep, layoutConfig.radius]
+    [count, isCoverflowMode, layoutConfig.radius, computeCardVisual]
   );
 
-  // Continuous 60fps 360deg rAF orbit loop in circular mode (matches Knowledge3D smoothness)
+  // Unified continuous 60fps 360deg rAF orbit loop across Desktop, Tablet & Mobile
   useEffect(() => {
-    if (isCoverflowMode || count <= 1) return undefined;
+    if (count <= 1) {
+      applyPose(0);
+      return undefined;
+    }
 
     if (prefersReducedMotion) {
-      applyCircularPose(currentAngleRef.current);
+      applyPose(currentAngleRef.current);
       return undefined;
     }
 
     let rafId = 0;
     let last = performance.now();
+    // Smooth, gentle continuous speed (~10.5 deg/s on desktop, ~9.5 deg/s on mobile)
+    const idleDegPerSec = viewportTier === 'mobile' ? 9.5 : 10.5;
 
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
@@ -377,39 +462,37 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
             if (Math.abs(diff) < 0.12) {
               currentAngleRef.current = targetAngleRef.current;
               targetAngleRef.current = null;
-              holdTimerRef.current = 3.0; // Pause 3s after explicit click/snap
+              holdTimerRef.current = 3.0; // Pause 3s after explicit tap/arrow/swipe
             }
           } else if (holdTimerRef.current > 0) {
             if (!hoverRef.current) {
               holdTimerRef.current = Math.max(0, holdTimerRef.current - dt);
             }
           } else if (!hoverRef.current) {
-            // Smooth continuous 360deg idle spin (~10.5 deg/sec, zero stutter)
-            currentAngleRef.current -= 10.5 * dt;
+            // Smooth continuous 360deg idle glide (zero stepped pausing)
+            currentAngleRef.current -= idleDegPerSec * dt;
           }
         }
 
-        const frontIdx = applyCircularPose(currentAngleRef.current);
+        const frontIdx = applyPose(currentAngleRef.current);
         if (frontIdx !== activeIdxRef.current) {
           activeIdxRef.current = frontIdx;
-          setCircularActiveIndex(frontIdx);
+          setActiveIndex(frontIdx);
         }
       }
 
       rafId = window.requestAnimationFrame(tick);
     };
 
-    applyCircularPose(currentAngleRef.current);
+    applyPose(currentAngleRef.current);
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isCoverflowMode, count, prefersReducedMotion, applyCircularPose]);
+  }, [count, prefersReducedMotion, viewportTier, applyPose]);
 
   const handleFilterChange = (filterId: ProjectCategoryId) => {
     if (filterId === activeFilter) return;
     setActiveFilter(filterId);
-    setVirtualIndex(0);
-    setCircularActiveIndex(0);
-    setDragAngleOffset(0);
+    setActiveIndex(0);
     currentAngleRef.current = 0;
     targetAngleRef.current = null;
     holdTimerRef.current = 0;
@@ -419,78 +502,45 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   const rotateBy = useCallback(
     (deltaSteps: number) => {
       if (count <= 1) return;
-      if (!isCoverflowMode) {
-        const baseAngle =
-          targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
-        const baseStep = Math.round(-baseAngle / layoutConfig.angleStep);
-        const nextStep = baseStep + deltaSteps;
-        targetAngleRef.current = -nextStep * layoutConfig.angleStep;
-        holdTimerRef.current = 3.0;
-        const nextReal = ((nextStep % count) + count) % count;
-        activeIdxRef.current = nextReal;
-        setCircularActiveIndex(nextReal);
-        if (reducedMotionRef.current) {
-          currentAngleRef.current = targetAngleRef.current;
-          targetAngleRef.current = null;
-          applyCircularPose(currentAngleRef.current);
-        }
-      } else {
-        setVirtualIndex((prev) => prev + deltaSteps);
+      const baseAngle =
+        targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
+      const baseStep = Math.round(-baseAngle / layoutConfig.angleStep);
+      const nextStep = baseStep + deltaSteps;
+      targetAngleRef.current = -nextStep * layoutConfig.angleStep;
+      holdTimerRef.current = 3.0;
+      const nextReal = ((nextStep % count) + count) % count;
+      activeIdxRef.current = nextReal;
+      setActiveIndex(nextReal);
+      if (reducedMotionRef.current) {
+        currentAngleRef.current = targetAngleRef.current;
+        targetAngleRef.current = null;
+        applyPose(currentAngleRef.current);
       }
     },
-    [count, isCoverflowMode, layoutConfig.angleStep, applyCircularPose]
+    [count, layoutConfig.angleStep, applyPose]
   );
 
   const rotateToRealIndex = useCallback(
     (targetIdx: number) => {
       if (count <= 1) return;
-      if (!isCoverflowMode) {
-        const baseAngle =
-          targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
-        const currentStep = Math.round(-baseAngle / layoutConfig.angleStep);
-        const currentReal = ((currentStep % count) + count) % count;
-        const diffSteps = getShortestStepDelta(currentReal, targetIdx, count);
-        const nextStep = currentStep + diffSteps;
-        targetAngleRef.current = -nextStep * layoutConfig.angleStep;
-        holdTimerRef.current = 3.0;
-        activeIdxRef.current = targetIdx;
-        setCircularActiveIndex(targetIdx);
-        if (reducedMotionRef.current) {
-          currentAngleRef.current = targetAngleRef.current;
-          targetAngleRef.current = null;
-          applyCircularPose(currentAngleRef.current);
-        }
-      } else {
-        setVirtualIndex((prev) => {
-          const currentReal = ((prev % count) + count) % count;
-          const diff = getShortestStepDelta(currentReal, targetIdx, count);
-          return prev + diff;
-        });
+      const baseAngle =
+        targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
+      const currentStep = Math.round(-baseAngle / layoutConfig.angleStep);
+      const currentReal = ((currentStep % count) + count) % count;
+      const diffSteps = getShortestStepDelta(currentReal, targetIdx, count);
+      const nextStep = currentStep + diffSteps;
+      targetAngleRef.current = -nextStep * layoutConfig.angleStep;
+      holdTimerRef.current = 3.0;
+      activeIdxRef.current = targetIdx;
+      setActiveIndex(targetIdx);
+      if (reducedMotionRef.current) {
+        currentAngleRef.current = targetAngleRef.current;
+        targetAngleRef.current = null;
+        applyPose(currentAngleRef.current);
       }
     },
-    [count, isCoverflowMode, layoutConfig.angleStep, applyCircularPose]
+    [count, layoutConfig.angleStep, applyPose]
   );
-
-  // Auto-advance timer only for coverflow mode (mobile / <= 3 filtered projects)
-  useEffect(() => {
-    if (
-      !isCoverflowMode ||
-      count <= 1 ||
-      isHovered ||
-      isDragging ||
-      isModalOpen ||
-      !isInView ||
-      prefersReducedMotion
-    ) {
-      return undefined;
-    }
-
-    const timer = window.setInterval(() => {
-      setVirtualIndex((prev) => prev + 1);
-    }, 3800);
-
-    return () => window.clearInterval(timer);
-  }, [isCoverflowMode, count, isHovered, isDragging, isModalOpen, isInView, prefersReducedMotion]);
 
   useEffect(() => {
     if (!isInView || isModalOpen || count <= 1) return undefined;
@@ -540,28 +590,19 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         suppressNextClickRef.current = false;
       }, 120);
 
-      if (!isCoverflowMode) {
-        // Snap smoothly to nearest front card and hold 3s before resuming continuous spin
-        const snappedStep = Math.round(-currentAngleRef.current / layoutConfig.angleStep);
-        targetAngleRef.current = -snappedStep * layoutConfig.angleStep;
-        holdTimerRef.current = 3.0;
-        const nearestReal = ((snappedStep % count) + count) % count;
-        activeIdxRef.current = nearestReal;
-        setCircularActiveIndex(nearestReal);
-      } else {
-        const dragDeg = finalDx * 0.24;
-        let steps = Math.round(-dragDeg / layoutConfig.angleStep);
-        if (steps === 0 && Math.abs(finalDx) > 42) {
-          steps = finalDx < 0 ? 1 : -1;
-        }
-        if (steps !== 0) {
-          setVirtualIndex((prev) => prev + steps);
-        }
+      // Snap smoothly to nearest front card (Desktop & Mobile) and hold 3s before resuming glide
+      let snappedStep = Math.round(-currentAngleRef.current / layoutConfig.angleStep);
+      const startStep = Math.round(-dragRef.current.startAngle / layoutConfig.angleStep);
+      if (snappedStep === startStep && Math.abs(finalDx) > 42) {
+        snappedStep = startStep + (finalDx < 0 ? 1 : -1);
       }
+      targetAngleRef.current = -snappedStep * layoutConfig.angleStep;
+      holdTimerRef.current = 3.0;
+      const nearestReal = ((snappedStep % count) + count) % count;
+      activeIdxRef.current = nearestReal;
+      setActiveIndex(nearestReal);
     }
-
-    setDragAngleOffset(0);
-  }, [count, isCoverflowMode, layoutConfig.angleStep]);
+  }, [count, layoutConfig.angleStep]);
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -577,10 +618,8 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     d.lastDx = 0;
     d.axisLock = null;
     d.didDrag = false;
-    if (!isCoverflowMode) {
-      targetAngleRef.current = null;
-      holdTimerRef.current = 0;
-    }
+    targetAngleRef.current = null;
+    holdTimerRef.current = 0;
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -611,13 +650,8 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
     if (d.axisLock === 'x') {
       d.lastDx = dx;
-      if (!isCoverflowMode) {
-        currentAngleRef.current = d.startAngle + dx * 0.28;
-      } else {
-        const maxOffset = layoutConfig.angleStep * 1.45;
-        const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, dx * 0.24));
-        setDragAngleOffset(clampedOffset);
-      }
+      const sensitivity = viewportTier === 'mobile' ? 0.34 : 0.28;
+      currentAngleRef.current = d.startAngle + dx * sensitivity;
     }
   };
 
@@ -645,9 +679,6 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
       window.removeEventListener('blur', finishDrag);
     };
   }, [isDragging, finishDrag]);
-
-  const stageAngle = -virtualIndex * layoutConfig.angleStep + dragAngleOffset;
-  const continuousIndex = virtualIndex - dragAngleOffset / Math.max(layoutConfig.angleStep, 1);
 
   return (
     <div ref={sectionRef} className="mx-auto max-w-[1180px] px-4 sm:px-6">
@@ -723,13 +754,17 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           ================================================================== */}
       <div
         className="relative mx-auto overflow-x-clip pb-2 pt-4 sm:pt-6"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setIsHovered(true);
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') setIsHovered(false);
+        }}
       >
         <OrbitalFloorRing
-          rotationDeg={isCoverflowMode ? stageAngle : currentAngleRef.current}
-          svgRef={!isCoverflowMode ? floorSvgRef : undefined}
-          smoothCss={isCoverflowMode}
+          rotationDeg={currentAngleRef.current}
+          svgRef={floorSvgRef}
+          smoothCss={false}
         />
 
         {count > 1 && (
@@ -785,75 +820,15 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
               transform: isCoverflowMode
                 ? 'translateZ(0px)'
                 : `translateZ(-${layoutConfig.radius}px) rotateY(${currentAngleRef.current}deg)`,
-              transition:
-                !isCoverflowMode || isDragging
-                  ? 'none'
-                  : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)'
+              transition: 'none'
             }}
           >
             {filteredProjects.map((project, idx) => {
-              const isActive = idx === activeIndex;
+              const isActive = idx === safeActiveIndex;
               const visibleTech = project.tech.slice(0, 4);
               const extraTechCount = Math.max(0, project.tech.length - visibleTech.length);
               const imgFailed = Boolean(failedImages[project.id]);
-
-              let cardTransform = '';
-              let opacity = 1;
-              let filterCss = 'none';
-              let zIndex = 30;
-              let pointerEvents: React.CSSProperties['pointerEvents'] = 'auto';
-
-              if (!isCoverflowMode) {
-                const cardAngle = idx * layoutConfig.angleStep;
-                const relDeg = normalizeDeg(cardAngle + currentAngleRef.current);
-                const cos = Math.cos((relDeg * Math.PI) / 180);
-                const depth = (cos + 1) / 2;
-                const scale = 0.84 + depth * 0.16;
-                opacity = Number((0.3 + Math.pow(depth, 1.35) * 0.7).toFixed(3));
-                const brightness = 0.62 + depth * 0.38;
-                const blurPx = depth < 0.35 ? ((0.35 - depth) / 0.35) * 1.1 : 0;
-                filterCss =
-                  depth > 0.96
-                    ? 'none'
-                    : `brightness(${brightness.toFixed(3)})${blurPx > 0.05 ? ` blur(${blurPx.toFixed(2)}px)` : ''}`;
-                zIndex = Math.round(10 + depth * 30);
-                cardTransform = `rotateY(${cardAngle}deg) translateZ(${layoutConfig.radius}px) scale(${scale.toFixed(3)})`;
-              } else {
-                let relOffset = 0;
-                if (count === 2) {
-                  const baseSlot = idx === activeIndex ? 0 : idx === 0 ? -1 : 1;
-                  relOffset = baseSlot + dragAngleOffset / Math.max(layoutConfig.angleStep, 1);
-                } else {
-                  const rawDiff = idx - continuousIndex;
-                  relOffset =
-                    (((rawDiff + count * 100 + count / 2) % count) + count) % count - count / 2;
-                }
-
-                const absOffset = Math.abs(relOffset);
-                const spreadX =
-                  viewportTier === 'mobile' ? 62 : viewportTier === 'tablet' ? 76 : 86;
-                const translateXPercent = relOffset * spreadX;
-                const translateZPx = -absOffset * (viewportTier === 'mobile' ? 110 : 145);
-                const rotateYDeg = Math.max(-44, Math.min(44, -relOffset * layoutConfig.angleStep));
-                const scale = Math.max(0.78, 1 - absOffset * 0.11);
-
-                if (absOffset <= 0.35) {
-                  opacity = 1;
-                  filterCss = 'none';
-                  zIndex = 30;
-                } else if (absOffset <= 1.35) {
-                  opacity = viewportTier === 'mobile' ? 0.62 : 0.75;
-                  filterCss = 'brightness(0.82)';
-                  zIndex = 20;
-                } else {
-                  opacity = 0;
-                  filterCss = 'brightness(0.55) blur(1px)';
-                  zIndex = 5;
-                  pointerEvents = 'none';
-                }
-
-                cardTransform = `translateX(${translateXPercent}%) translateZ(${translateZPx}px) rotateY(${rotateYDeg}deg) scale(${scale})`;
-              }
+              const visual = computeCardVisual(idx, currentAngleRef.current);
 
               return (
                 <article
@@ -871,16 +846,12 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                   style={{
                     width: layoutConfig.cardWidth,
                     height: `${layoutConfig.cardHeight}px`,
-                    transform: cardTransform,
-                    opacity,
-                    filter: filterCss,
-                    zIndex,
-                    pointerEvents,
-                    transition: !isCoverflowMode
-                      ? 'border-color 0.3s ease, box-shadow 0.3s ease'
-                      : isDragging
-                        ? 'opacity 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease'
-                        : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.3s ease, box-shadow 0.3s ease'
+                    transform: visual.transform,
+                    opacity: visual.opacity,
+                    filter: visual.filter,
+                    zIndex: visual.zIndex,
+                    pointerEvents: visual.pointerEvents,
+                    transition: 'border-color 0.3s ease, box-shadow 0.3s ease'
                   }}
                   className={`carousel-3d-card absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl border ${
                     isActive
@@ -1064,14 +1035,8 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           {/* Translucent Crystalline Glass Cupped Hand with smooth wrist fade */}
           <div
             ref={handTiltRef}
-            className={`relative flex justify-center ${
-              isCoverflowMode ? 'transition-transform duration-700 ease-out' : ''
-            }`}
+            className="relative flex justify-center"
             style={{
-              transform:
-                prefersReducedMotion || !isCoverflowMode
-                  ? undefined
-                  : `rotate(${(Math.sin((stageAngle * Math.PI) / 180) * 2.2).toFixed(2)}deg)`,
               maskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)',
               WebkitMaskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)'
             }}
@@ -1116,12 +1081,12 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           )}
 
           <span className="min-w-[66px] text-center font-mono text-xs font-bold tracking-wider text-brand-700 dark:text-brand-300">
-            {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            {String(safeActiveIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </span>
 
           <div className="flex items-center gap-2" role="tablist" aria-label="Project pagination">
             {filteredProjects.map((project, idx) => {
-              const isCurrent = idx === activeIndex;
+              const isCurrent = idx === safeActiveIndex;
               return (
                 <button
                   key={project.id}
