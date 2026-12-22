@@ -436,19 +436,19 @@ export const EXPERIENCES: ExperienceItem[] = [
     },
     highlights: {
       vi: [
-        'Tham gia phát triển hệ thống Honda AI Assistant hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy.',
-        'Nghiên cứu và triển khai kiến trúc RAG kết hợp PostgreSQL + pgvector, tích hợp LLM API và tính năng Text-to-SQL.',
-        'Thu thập, xử lý, chuẩn hóa dữ liệu từ Excel; xây dựng cơ chế phân quyền Admin/Staff (RBAC) và thực hiện kiểm thử cơ sở dữ liệu, truy xuất tài liệu, kiểm soát quyền truy cập.',
-        'Tham gia phát triển Backend (Python, FastAPI) và Frontend (React, TypeScript), quản lý mã nguồn bằng Git/GitHub.'
+        'Trong thời gian thực tập tại SweetSoft, tự nghiên cứu và xây dựng đồ án cá nhân Honda AI Assistant hỗ trợ tra cứu dữ liệu khách hàng, sản phẩm và tồn kho cho đại lý xe máy.',
+        'Triển khai kiến trúc RAG kết hợp PostgreSQL + pgvector, tích hợp LLM API và chuyển đổi câu hỏi thành truy vấn Text-to-SQL.',
+        'Tự thu thập, làm sạch và chuẩn hóa dữ liệu từ Excel; triển khai cơ chế phân quyền Admin/Staff (RBAC) và kiểm thử truy xuất tài liệu, cơ sở dữ liệu cũng như kiểm soát quyền truy cập.',
+        'Tự phát triển trọn gói cả Backend (Python, FastAPI) và Frontend (React, TypeScript); quản lý mã nguồn và lịch sử phiên bản bằng Git và GitHub.'
       ],
       en: [
-        'Developed Honda AI Assistant, an AI-powered chatbot for motorcycle dealership customer, product, and inventory lookup.',
-        'Researched and implemented RAG architecture with PostgreSQL + pgvector, LLM API integration, and Text-to-SQL querying.',
-        'Collected, cleaned, and standardized Excel datasets; built Admin/Staff RBAC and conducted database, retrieval, and access-control testing.',
-        'Contributed to Backend (Python, FastAPI) and Frontend (React, TypeScript) development using Git/GitHub workflows.'
+        'During the internship at SweetSoft, independently researched and built the personal Honda AI Assistant project to help motorcycle dealerships look up customer, product, and inventory data.',
+        'Implemented a RAG architecture with PostgreSQL + pgvector, integrated an LLM API, and converted questions into Text-to-SQL queries.',
+        'Independently collected, cleaned, and standardized Excel data; implemented Admin/Staff role-based access control (RBAC) and tested document retrieval, database access, and permission controls.',
+        'Independently developed the complete Backend (Python, FastAPI) and Frontend (React, TypeScript), managing source code and version history with Git and GitHub.'
       ]
     },
-    tags: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'RAG', 'SQL', 'RBAC']
+    tags: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'RAG', 'Text-to-SQL', 'RBAC', 'Git/GitHub']
   }
 ];
 
