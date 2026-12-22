@@ -10,10 +10,21 @@ interface ProjectModalProps {
 
 export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClose }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const isOpen = Boolean(project);
 
   useEffect(() => {
     setImgFailed(false);
   }, [project?.id]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!project) return undefined;
@@ -24,12 +35,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
       }
     };
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [project, onClose]);
@@ -46,7 +54,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ lang, project, onClo
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[1400] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm sm:p-6"
     >
       <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-brand-500/25 bg-[var(--bg-surface)] p-5 shadow-2xl sm:p-7">
         {/* Top Large Preview Image Frame */}

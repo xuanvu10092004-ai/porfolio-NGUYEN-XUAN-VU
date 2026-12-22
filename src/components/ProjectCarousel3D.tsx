@@ -175,11 +175,14 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   const [hasInteracted, setHasInteracted] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
   const [viewportTier, setViewportTier] = useState<ViewportTier>(() =>
     typeof window !== 'undefined' ? getViewportTier(window.innerWidth) : 'desktop'
   );
 
-  // Continuous 60fps 360deg rotation refs (zero React re-renders per frame — Desktop & Mobile)
+  // Continuous 60fps 360deg rotation refs (zero React re-renders per frame)
   const currentAngleRef = useRef(0);
   const targetAngleRef = useRef<number | null>(null);
   const holdTimerRef = useRef(0);
@@ -205,6 +208,12 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     didDrag: false
   });
   const suppressNextClickRef = useRef(false);
+  const detailPressRef = useRef({
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    didDrag: false
+  });
 
   const categoryCounts = useMemo(() => {
     const map: Record<ProjectCategoryId, number> = {
@@ -226,7 +235,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   }, [activeFilter]);
 
   const count = filteredProjects.length;
-  const isCoverflowMode = viewportTier === 'mobile' || count <= 3;
+  const isCoverflowMode = count <= 3;
   const safeActiveIndex = count > 0 ? ((activeIndex % count) + count) % count : 0;
 
   // Responsive card dimensions accommodating the 16:10 preview banner cleanly
@@ -260,16 +269,21 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
   useEffect(() => {
     const onResize = () => setViewportTier(getViewportTier(window.innerWidth));
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setPrefersReducedMotion(mq.matches);
 
     const onMotionChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    const onDesktopChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(desktopQuery.matches);
     window.addEventListener('resize', onResize);
     mq.addEventListener('change', onMotionChange);
+    desktopQuery.addEventListener('change', onDesktopChange);
 
     return () => {
       window.removeEventListener('resize', onResize);
       mq.removeEventListener('change', onMotionChange);
+      desktopQuery.removeEventListener('change', onDesktopChange);
     };
   }, []);
 
@@ -297,6 +311,17 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   // Pure visual pose calculator shared by 60fps rAF & React initial render (zero flicker)
   const computeCardVisual = useCallback(
     (idx: number, angleDeg: number) => {
+      if (!isDesktop) {
+        return {
+          score: 1,
+          transform: 'none',
+          opacity: 1,
+          filter: 'none',
+          zIndex: 1,
+          pointerEvents: 'auto' as React.CSSProperties['pointerEvents']
+        };
+      }
+
       if (!isCoverflowMode) {
         const cardAngle = idx * layoutConfig.angleStep;
         const relDeg = normalizeDeg(cardAngle + angleDeg);
@@ -333,7 +358,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
       }
 
       if (count === 2) {
-        // Continuous smooth 3D elliptical glide for 2-project tabs
+        // Continuous smooth 3D elliptical glide for desktop 2-project tabs
         const rad = idx * Math.PI + ((angleDeg / Math.max(layoutConfig.angleStep, 1)) * Math.PI);
         const sin = Math.sin(rad);
         const cos = Math.cos(rad);
@@ -356,7 +381,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         };
       }
 
-      // Smooth continuous cyclic Coverflow glide for Mobile (all 9 projects) & 3-project tabs
+      // Smooth continuous cyclic coverflow glide for desktop 3-project tabs
       const continuousPos = -angleDeg / Math.max(layoutConfig.angleStep, 1);
       const rawDiff = idx - continuousPos;
       const relOffset = (((rawDiff % count) + count + count / 2) % count) - count / 2;
@@ -388,16 +413,18 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         pointerEvents: (absOffset > 1.35 ? 'none' : 'auto') as React.CSSProperties['pointerEvents']
       };
     },
-    [count, isCoverflowMode, layoutConfig.angleStep, layoutConfig.radius, viewportTier]
+    [count, isCoverflowMode, isDesktop, layoutConfig.angleStep, layoutConfig.radius, viewportTier]
   );
 
-  // Paint smooth continuous 60fps pose directly to DOM (Desktop, Tablet & Mobile)
+  // Paint smooth continuous 60fps pose directly to DOM (Desktop only)
   const applyPose = useCallback(
     (angleDeg: number) => {
       if (ringRef.current) {
-        ringRef.current.style.transform = isCoverflowMode
-          ? 'translateZ(0px)'
-          : `translateZ(-${layoutConfig.radius}px) rotateY(${angleDeg.toFixed(3)}deg)`;
+        ringRef.current.style.transform = !isDesktop
+          ? 'none'
+          : isCoverflowMode
+            ? 'translateZ(0px)'
+            : `translateZ(-${layoutConfig.radius}px) rotateY(${angleDeg.toFixed(3)}deg)`;
       }
       if (floorSvgRef.current) {
         floorSvgRef.current.style.transform = `rotate(${angleDeg.toFixed(3)}deg)`;
@@ -429,12 +456,12 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
       return frontIdx;
     },
-    [count, isCoverflowMode, layoutConfig.radius, computeCardVisual]
+    [count, isCoverflowMode, isDesktop, layoutConfig.radius, computeCardVisual]
   );
 
-  // Unified continuous 60fps 360deg rAF orbit loop across Desktop, Tablet & Mobile
+  // Continuous 360deg rAF orbit loop on desktop only
   useEffect(() => {
-    if (count <= 1) {
+    if (!isDesktop || count <= 1) {
       applyPose(0);
       return undefined;
     }
@@ -446,8 +473,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
     let rafId = 0;
     let last = performance.now();
-    // Smooth, gentle continuous speed (~10.5 deg/s on desktop, ~9.5 deg/s on mobile)
-    const idleDegPerSec = viewportTier === 'mobile' ? 9.5 : 10.5;
+    const idleDegPerSec = 10.5;
 
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
@@ -487,7 +513,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
     applyPose(currentAngleRef.current);
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [count, prefersReducedMotion, viewportTier, applyPose]);
+  }, [count, isDesktop, prefersReducedMotion, applyPose]);
 
   const handleFilterChange = (filterId: ProjectCategoryId) => {
     if (filterId === activeFilter) return;
@@ -501,7 +527,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
   const rotateBy = useCallback(
     (deltaSteps: number) => {
-      if (count <= 1) return;
+      if (!isDesktop || count <= 1) return;
       const baseAngle =
         targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
       const baseStep = Math.round(-baseAngle / layoutConfig.angleStep);
@@ -517,12 +543,12 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         applyPose(currentAngleRef.current);
       }
     },
-    [count, layoutConfig.angleStep, applyPose]
+    [count, isDesktop, layoutConfig.angleStep, applyPose]
   );
 
   const rotateToRealIndex = useCallback(
     (targetIdx: number) => {
-      if (count <= 1) return;
+      if (!isDesktop || count <= 1) return;
       const baseAngle =
         targetAngleRef.current !== null ? targetAngleRef.current : currentAngleRef.current;
       const currentStep = Math.round(-baseAngle / layoutConfig.angleStep);
@@ -539,11 +565,11 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         applyPose(currentAngleRef.current);
       }
     },
-    [count, layoutConfig.angleStep, applyPose]
+    [count, isDesktop, layoutConfig.angleStep, applyPose]
   );
 
   useEffect(() => {
-    if (!isInView || isModalOpen || count <= 1) return undefined;
+    if (!isDesktop || !isInView || isModalOpen || count <= 1) return undefined;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -567,7 +593,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isInView, isModalOpen, count, rotateBy]);
+  }, [isDesktop, isInView, isModalOpen, count, rotateBy]);
 
   const finishDrag = useCallback(() => {
     const d = dragRef.current;
@@ -590,7 +616,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         suppressNextClickRef.current = false;
       }, 120);
 
-      // Snap smoothly to nearest front card (Desktop & Mobile) and hold 3s before resuming glide
+      // Snap smoothly to nearest front card and hold 3s before resuming glide
       let snappedStep = Math.round(-currentAngleRef.current / layoutConfig.angleStep);
       const startStep = Math.round(-dragRef.current.startAngle / layoutConfig.angleStep);
       if (snappedStep === startStep && Math.abs(finalDx) > 42) {
@@ -605,6 +631,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   }, [count, layoutConfig.angleStep]);
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDesktop) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     const targetEl = e.target as HTMLElement | null;
     if (targetEl?.closest('a, button')) return;
@@ -623,6 +650,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDesktop) return;
     const d = dragRef.current;
     if (!d.active || d.pointerId !== e.pointerId) return;
 
@@ -761,13 +789,15 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
           if (e.pointerType === 'mouse') setIsHovered(false);
         }}
       >
-        <OrbitalFloorRing
-          rotationDeg={currentAngleRef.current}
-          svgRef={floorSvgRef}
-          smoothCss={false}
-        />
+        {isDesktop && (
+          <OrbitalFloorRing
+            rotationDeg={currentAngleRef.current}
+            svgRef={floorSvgRef}
+            smoothCss={false}
+          />
+        )}
 
-        {count > 1 && (
+        {isDesktop && count > 1 && (
           <>
             <button
               type="button"
@@ -798,33 +828,42 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         )}
 
         <div
-          onPointerDown={handleStagePointerDown}
-          onPointerMove={handleStagePointerMove}
-          onPointerUp={handleStagePointerUp}
-          onPointerCancel={handleStagePointerUp}
+          onPointerDown={isDesktop ? handleStagePointerDown : undefined}
+          onPointerMove={isDesktop ? handleStagePointerMove : undefined}
+          onPointerUp={isDesktop ? handleStagePointerUp : undefined}
+          onPointerCancel={isDesktop ? handleStagePointerUp : undefined}
           style={{
-            perspective: `${layoutConfig.perspective}px`,
-            height: `${layoutConfig.cardHeight + 48}px`,
-            touchAction: 'pan-y'
+            perspective: isDesktop ? `${layoutConfig.perspective}px` : 'none',
+            height: isDesktop ? `${layoutConfig.cardHeight + 48}px` : 'auto',
+            touchAction: isDesktop ? 'pan-y' : 'auto'
           }}
-          className={`carousel-3d-stage relative z-10 flex w-full select-none items-center justify-center ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          className={`relative z-10 w-full ${
+            isDesktop
+              ? `carousel-3d-stage flex select-none items-center justify-center ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`
+              : 'overflow-x-auto snap-x snap-mandatory'
           }`}
         >
           <div
             ref={ringRef}
-            className="carousel-3d-ring relative flex items-center justify-center"
+            className={`relative ${
+              isDesktop
+                ? 'carousel-3d-ring flex items-center justify-center'
+                : 'flex w-max items-stretch gap-4 px-4 pb-4'
+            }`}
             style={{
-              width: layoutConfig.cardWidth,
-              height: `${layoutConfig.cardHeight}px`,
-              transform: isCoverflowMode
-                ? 'translateZ(0px)'
-                : `translateZ(-${layoutConfig.radius}px) rotateY(${currentAngleRef.current}deg)`,
-              transition: 'none'
+              width: isDesktop ? layoutConfig.cardWidth : undefined,
+              height: isDesktop ? `${layoutConfig.cardHeight}px` : 'auto',
+              transform: isDesktop
+                ? isCoverflowMode
+                  ? 'translateZ(0px)'
+                  : `translateZ(-${layoutConfig.radius}px) rotateY(${currentAngleRef.current}deg)`
+                : 'none',
+              transition: isDesktop ? 'none' : undefined
             }}
           >
             {filteredProjects.map((project, idx) => {
-              const isActive = idx === safeActiveIndex;
+              const isActive = !isDesktop || idx === safeActiveIndex;
+              const isSelected = idx === safeActiveIndex;
               const visibleTech = project.tech.slice(0, 4);
               const extraTechCount = Math.max(0, project.tech.length - visibleTech.length);
               const imgFailed = Boolean(failedImages[project.id]);
@@ -837,6 +876,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                     cardElsRef.current[idx] = el;
                   }}
                   onClick={() => {
+                    if (!isDesktop) return;
                     if (suppressNextClickRef.current) return;
                     if (!isActive) {
                       setHasInteracted(true);
@@ -844,19 +884,21 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                     }
                   }}
                   style={{
-                    width: layoutConfig.cardWidth,
+                    width: isDesktop ? layoutConfig.cardWidth : 'min(84vw, 368px)',
                     height: `${layoutConfig.cardHeight}px`,
-                    transform: visual.transform,
-                    opacity: visual.opacity,
-                    filter: visual.filter,
-                    zIndex: visual.zIndex,
-                    pointerEvents: visual.pointerEvents,
+                    transform: isDesktop ? visual.transform : 'none',
+                    opacity: isDesktop ? visual.opacity : 1,
+                    filter: isDesktop ? visual.filter : 'none',
+                    zIndex: isDesktop ? visual.zIndex : 1,
+                    pointerEvents: isDesktop ? visual.pointerEvents : 'auto',
                     transition: 'border-color 0.3s ease, box-shadow 0.3s ease'
                   }}
-                  className={`carousel-3d-card absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl border ${
-                    isActive
+                  className={`carousel-3d-card ${
+                    isDesktop ? 'absolute left-0 top-0' : 'relative snap-center'
+                  } flex shrink-0 flex-col overflow-hidden rounded-2xl border ${
+                    isSelected
                       ? 'border-brand-400/75 bg-gradient-to-b from-[var(--bg-surface-solid)] via-[var(--bg-surface)] to-[var(--bg-secondary)] shadow-[0_0_48px_-10px_rgba(67,56,202,0.42),0_20px_42px_-16px_rgba(0,0,0,0.75)]'
-                      : 'cursor-pointer border-brand-500/20 bg-[var(--bg-surface-solid)] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.6)] hover:border-brand-400/45'
+                      : 'cursor-pointer border-brand-500/20 bg-[var(--bg-surface-solid)] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.18)] hover:border-brand-400/45'
                   }`}
                 >
                   {/* Top 16:10 Project UI Preview Banner (Pointer-transparent for seamless 3D drag) */}
@@ -888,11 +930,11 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg-surface-solid)] via-[var(--bg-surface-solid)] to-transparent"
                     />
 
-                    {/* Subtle top accent line on the active card */}
+                    {/* Subtle top accent line on the selected card */}
                     <div
                       aria-hidden="true"
                       className={`pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-brand-400 to-transparent transition-opacity duration-300 ${
-                        isActive ? 'opacity-100' : 'opacity-0'
+                        isSelected ? 'opacity-100' : 'opacity-0'
                       }`}
                     />
 
@@ -949,8 +991,49 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                       <button
                         type="button"
                         tabIndex={isActive ? 0 : -1}
+                        onPointerDown={(e) => {
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          detailPressRef.current = {
+                            pointerId: e.pointerId,
+                            startX: e.clientX,
+                            startY: e.clientY,
+                            didDrag: false
+                          };
+                        }}
+                        onPointerMove={(e) => {
+                          const press = detailPressRef.current;
+                          if (
+                            press.pointerId === e.pointerId &&
+                            Math.hypot(e.clientX - press.startX, e.clientY - press.startY) >= 6
+                          ) {
+                            press.didDrag = true;
+                          }
+                        }}
+                        onPointerUp={(e) => {
+                          const press = detailPressRef.current;
+                          if (
+                            press.pointerId === e.pointerId &&
+                            Math.hypot(e.clientX - press.startX, e.clientY - press.startY) >= 6
+                          ) {
+                            press.didDrag = true;
+                          }
+                          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                            e.currentTarget.releasePointerCapture(e.pointerId);
+                          }
+                        }}
+                        onPointerCancel={() => {
+                          detailPressRef.current.pointerId = -1;
+                          detailPressRef.current.didDrag = false;
+                        }}
                         onClick={(e) => {
                           e.stopPropagation();
+                          if (detailPressRef.current.didDrag) {
+                            e.preventDefault();
+                            detailPressRef.current.pointerId = -1;
+                            detailPressRef.current.didDrag = false;
+                            return;
+                          }
+                          detailPressRef.current.pointerId = -1;
                           if (isActive) {
                             onSelectProject(project);
                           } else {
@@ -979,7 +1062,7 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
                             }
                           }}
                           title={UI_COPY.projects.liveSite[lang]}
-                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-brand-400/35 bg-brand-500/15 px-3 py-2 text-xs font-semibold text-brand-200 backdrop-blur-md transition-colors hover:border-brand-300 hover:bg-brand-500/25 hover:text-white"
+                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-brand-300 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 backdrop-blur-md transition-colors hover:border-brand-500 hover:bg-brand-100 hover:text-brand-800 dark:border-indigo-300/70 dark:bg-indigo-950/70 dark:text-indigo-100 dark:hover:border-indigo-200 dark:hover:bg-indigo-900"
                         >
                           <span>{UI_COPY.projects.liveSite[lang]}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -1028,35 +1111,37 @@ export const ProjectCarousel3D: React.FC<ProjectCarousel3DProps> = ({
         </div>
 
         {/* 3D Open-Palm Crystal AI Hand cradling the 3D Project Carousel (clean silhouette, zero outer glow halo) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none relative z-[6] -mt-6 flex flex-col items-center justify-center select-none sm:-mt-8 lg:-mt-10"
-        >
-          {/* Translucent Crystalline Glass Cupped Hand with smooth wrist fade */}
+        {isDesktop && (
           <div
-            ref={handTiltRef}
-            className="relative flex justify-center"
-            style={{
-              maskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)'
-            }}
+            aria-hidden="true"
+            className="pointer-events-none relative z-[6] -mt-6 flex flex-col items-center justify-center select-none sm:-mt-8 lg:-mt-10"
           >
-            <img
-              src="/images/ai-hand-palm.png"
-              alt=""
-              draggable={false}
-              loading="lazy"
-              decoding="async"
-              className="no-user-drag h-auto w-[215px] select-none object-contain sm:w-[270px] lg:w-[315px]"
-            />
+            {/* Translucent Crystalline Glass Cupped Hand with smooth wrist fade */}
+            <div
+              ref={handTiltRef}
+              className="relative flex justify-center"
+              style={{
+                maskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, black 74%, transparent 100%)'
+              }}
+            >
+              <img
+                src="/images/ai-hand-palm.png"
+                alt=""
+                draggable={false}
+                loading="lazy"
+                decoding="async"
+                className="no-user-drag h-auto w-[215px] select-none object-contain sm:w-[270px] lg:w-[315px]"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ==================================================================
           4. Bottom Controls: Hint + Monospace Counter + Pagination Dots
           ================================================================== */}
-      <div className="mt-2 flex flex-col items-center gap-3.5 sm:mt-3">
+      <div className="mt-2 hidden flex-col items-center gap-3.5 sm:mt-3 lg:flex">
         <p
           className={`font-mono text-xs text-[var(--text-muted)] transition-opacity duration-500 ${
             hasInteracted ? 'opacity-50' : 'opacity-90'

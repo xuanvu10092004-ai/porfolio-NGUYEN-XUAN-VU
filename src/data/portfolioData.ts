@@ -401,22 +401,24 @@ export const EXPERIENCES: ExperienceItem[] = [
       en: 'Gravity Global – QC Team'
     },
     duration: {
-      vi: '10/2024 – 12/2024',
-      en: 'Oct 2024 – Dec 2024'
+      vi: '10/2024 - 05/2025',
+      en: 'Oct 2024 - May 2025'
     },
     highlights: {
       vi: [
         'Tham gia làm việc sớm từ năm 2 đại học trong môi trường dự án thực tế tại team QC.',
-        'Thực hiện nhập liệu, cập nhật và rà soát tính chính xác của nội dung (content) theo yêu cầu từng dự án.',
+        'Thực hiện rà soát mã nguồn cơ bản (code review) và kiểm tra tầng hiển thị (view layer/UI) để phát hiện lỗi giao diện, bố cục và hiển thị trên website.',
+        'Thực hiện nhập liệu, xử lý và cắt/tối ưu hình ảnh (crop/resize) cùng cập nhật nội dung theo đúng yêu cầu từng dự án.',
         'Chủ động hỗ trợ linh hoạt các đầu việc vận hành phát sinh trong nhóm, phối hợp cùng các thành viên để đảm bảo tiến độ bàn giao.'
       ],
       en: [
         'Gained early industry experience during sophomore year working inside a professional QC team.',
-        'Managed content entry, formatting, and accuracy checks across project deliverables.',
+        'Performed basic code reviews and checked the view layer/UI to identify website interface, layout, and rendering issues.',
+        'Entered and processed data, cropped/resized images, and updated content to meet project requirements.',
         'Flexibly supported cross-team operational and ad-hoc tasks, collaborating closely with team members to meet delivery schedules.'
       ]
     },
-    tags: ['QC', 'Content Operations', 'Data Accuracy', 'Team Collaboration']
+    tags: ['QC', 'View Layer QA', 'UI Testing', 'Code Review', 'Image Processing', 'Content Operations', 'Team Collaboration']
   },
   {
     id: 'sweetsoft',
@@ -429,8 +431,8 @@ export const EXPERIENCES: ExperienceItem[] = [
       en: 'SweetSoft'
     },
     duration: {
-      vi: '09/2026 – 12/2026 (3 tháng)',
-      en: 'Sep 2026 – Dec 2026 (3 months)'
+      vi: '09/2026 - 12/2026',
+      en: 'Sep 2026 - Dec 2026'
     },
     highlights: {
       vi: [
